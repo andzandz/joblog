@@ -1,0 +1,12 @@
+<!doctype html>
+<html th:replace="~{fragments/layout :: content(~{::head},~{::main})}" lang="en"
+      xmlns:sec="http://www.w3.org/1999/xhtml">
+<th:block th:fragment="head">
+    <title>Greeting: Hello World</title>
+</th:block>
+<th:block th:fragment="main">
+    <main class="text-center">
+        Hello <span th:remove="tag" sec:authentication="name">user</span>!
+    </main>
+</th:block>
+</html>

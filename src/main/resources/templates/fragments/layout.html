@@ -1,0 +1,20 @@
+<html lang="en"
+      xmlns:th="https://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity6"
+      th:fragment="content(contenthead, content)">
+<head>
+    <th:block th:replace="~{fragments/head :: head}"></th:block>
+    <th:block th:replace="${contenthead}" />
+</head>
+<body class="p-8 bg-gray-900 text-white">
+    <main th:replace="${content}"></main>
+
+    <footer sec:authorize="isAuthenticated()" class="mt-4 text-center">
+        <form th:action="@{/logout}" method="post">
+            Logged in as: <span th:remove="tag" sec:authentication="name">user</span>
+            <input type="submit" class="ml-2 bg-blue-500 hover:bg-blue-700 hover:cursor-pointer text-white font-bold py-1 px-2 border border-blue-700 rounded"
+                   value="Log Out"/>
+        </form>
+    </footer>
+</body>
+</html>
