@@ -1,5 +1,8 @@
 package com.andycknight.joblog.jobapplication;
 
+import lombok.Getter;
+
+@Getter
 public enum JobApplicationWorkplaceType {
     ON_SITE("On-site"),
     HYBRID("Hybrid"),

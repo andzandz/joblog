@@ -30,6 +30,22 @@ public class CreateJobApplicationForm {
         return value != null && !value.isBlank();
     }
 
+    @Setter
+    @Getter
+    private String location;
+
+    @Setter
+    @Getter
+    private JobApplicationWorkplaceType workplaceType = JobApplicationWorkplaceType.HYBRID;
+
+    @Setter
+    @Getter
+    private JobApplicationEmploymentType employmentType;
+
+    @Setter
+    @Getter
+    private String listingUrl;
+
     public String toString() {
         return "CreateJobApplicationForm(CompanyName: " + this.companyName
                 + ", RecruiterName: " + this.recruiterName

@@ -11,7 +11,7 @@
                 <div>
                     <div>
                         <label> Company:
-                            <input type="text" th:field="*{companyName}" class="bg-white text-black"/>
+                            <input type="text" th:field="*{companyName}" class="bg-white text-black w-48 px-1"/>
                         </label>
                     </div>
                     <div th:if="${#fields.hasErrors('companyOrRecruiterPresent')}"
@@ -20,19 +20,55 @@
                 </div>
                 <div>
                     <label> Recruiter:
-                        <input type="text" th:field="*{recruiterName}" class="bg-white text-black"/>
+                        <input type="text" th:field="*{recruiterName}" class="bg-white text-black w-48 px-1"/>
                     </label>
                 </div>
                 <div>
                     <div>
                         <label> Role:
-                            <input type="text" th:field="*{role}" class="bg-white text-black"/>
+                            <input type="text" th:field="*{role}" class="bg-white text-black w-48 px-1"/>
                         </label>
                     </div>
                     <div th:if="${#fields.hasErrors('role')}" th:errors="*{role}" class="font-bold text-center">Role required</div>
                 </div>
+                <div>
+                    <label> Location:
+                        <input type="text" th:field="*{location}" class="bg-white text-black w-48 px-1"/>
+                    </label>
+                </div>
+                <div>
+                    <div>
+                        <label> Workplace:
+                            <select th:field="*{workplaceType}" class="bg-white text-black w-48 px-1">
+                                <option th:value="ON_SITE">On-site</option>
+                                <option th:value="HYBRID">Hybrid</option>
+                                <option th:value="REMOTE">Remote</option>
+                                <option th:value="null">Unknown</option>
+                            </select>
+                        </label>
+                    </div>
+                </div>
+                <div>
+                    <div>
+                        <label> Employment:
+                            <select th:field="*{employmentType}" class="bg-white text-black w-48 px-1">
+                                <option th:value="PERMANENT">Permanent</option>
+                                <option th:value="FIXED_TERM">FTC</option>
+                                <option th:value="CONTRACT">Contract</option>
+                                <option th:value="null">Unknown</option>
+                            </select>
+                        </label>
+                    </div>
+                </div>
+                <div>
+                    <div>
+                        <label> Listing URL:
+                            <input type="text" th:field="*{listingUrl}" class="bg-white text-black w-48 px-1"/>
+                        </label>
+                    </div>
+                </div>
             </div>
-            <div class="space-x-4">
+            <div class="space-x-4 mt-4">
                 <input type="submit" class="bg-blue-500 hover:bg-blue-700 hover:cursor-pointer text-white font-bold py-1 px-2 border border-blue-700 rounded"
                        value="Create" />
 

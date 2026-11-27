@@ -7,23 +7,73 @@
     <main class="text-center space-y-4">
         <h1 class="text-2xl font-bold">JobLog: Applications</h1>
 
-        <table th:unless="${jobApplications.isEmpty()}" class="table-auto w-fit text-left mx-auto">
+        <div th:each="jobApplication : ${jobApplications}" class="bg-gray-800 rounded-lg p-1 lg:hidden text-sm">
+            <div class="flex justify-center">
+                <div class="w-32 px-2">Company</div>
+                <div th:text="${jobApplication.companyName}" class="w-64 px-2">Example Ltd</div>
+            </div>
+            <div class="flex justify-center">
+                <div class="w-32 px-2">Recruiter</div>
+                <div th:text="${jobApplication.recruiterName}" class="w-64 px-2">Recruitment Ltd</div>
+            </div>
+
+            <div class="flex justify-center">
+                <div class="w-32 px-2">Role</div>
+                <div th:text="${jobApplication.role}" class="w-64 px-2">Role</div>
+            </div>
+            <div class="flex justify-center">
+                <div class="w-32 px-2">Location</div>
+                <div th:text="${jobApplication.location}" class="w-64 px-2">Place</div>
+            </div>
+            <div class="flex justify-center">
+                <div class="w-32 px-2">Type</div>
+                <div th:text="${jobApplication.typeString}" class="w-64 px-2"></div>
+            </div>
+            <div th:if="${jobApplication.hasListingUrl}" class="flex justify-center">
+                <div class="w-32 px-2">Link</div>
+                <div class="w-64 px-2">
+                    <a th:href="${jobApplication.listingUrl}" class="text-blue-500 underline">Link</a>
+                </div>
+            </div>
+            <div class="flex justify-center">
+                <div class="w-32 px-2">
+                    Created<br>
+                    <span th:text="${#temporals.format(jobApplication.createdAt, 'dd/MM/yy')}"></span>
+                </div>
+                <div class="w-64 px-2 flex items-center">
+                    <div class="grow pr-2" th:text="${jobApplication.formattedStatus}">Applied</div>
+                    <div>
+                        <a class="bg-blue-500 hover:bg-blue-700 hover:cursor-pointer text-white font-bold py-1 px-2 border border-blue-700 rounded">Edit</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <table th:unless="${jobApplications.isEmpty()}" class="table-auto w-fit text-left mx-auto hidden lg:block text-sm">
             <thead>
             <tr class="">
-                <th class="px-2">Company</th>
-                <th class="px-2">Recruiter</th>
-                <th class="px-2">Role</th>
-                <th class="px-2">Status</th>
-                <th class="px-2">Created</th>
+                <th class="px-2 pb-2">Company</th>
+                <th class="px-2 pb-2">Recruiter</th>
+                <th class="px-2 pb-2">Role</th>
+                <th class="px-2 pb-2">Location</th>
+                <th class="px-2 pb-2">Type</th>
+                <th class="px-2 pb-2">Link</th>
+                <th class="px-2 pb-2">Status</th>
+                <th class="px-2 pb-2">Created</th>
             </tr>
             </thead>
             <tbody>
             <tr th:each="jobApplication : ${jobApplications}">
-                <td th:text="${jobApplication.companyName}" class="px-2">Example Ltd</td>
-                <td th:text="${jobApplication.recruiterName}" class="px-2">Best Recruitment Ltd</td>
-                <td th:text="${jobApplication.role}" class="px-2">Engineer</td>
-                <td th:text="${jobApplication.formattedStatus}" class="px-2">Applied</td>
-                <td th:text="${#temporals.format(jobApplication.createdAt, 'dd MMM yyyy')}" class="px-2">01 Jan 2026</td>
+                <td th:text="${jobApplication.companyName}" class="px-2 pb-2">Example Ltd</td>
+                <td th:text="${jobApplication.recruiterName}" class="px-2 pb-2">Example Recruitment</td>
+                <td th:text="${jobApplication.role}" class="px-2 pb-2">Engineer</td>
+                <td th:text="${jobApplication.location}" class="px-2 pb-2"></td>
+                <td th:text="${jobApplication.typeString}" class="px-2 pb-2"></td>
+                <td class="px-2 pb-2">
+                    <a th:if="${jobApplication.hasListingUrl}" th:href="${jobApplication.listingUrl}" class="text-blue-500 underline">Link</a>
+                </td>
+                <td th:text="${jobApplication.formattedStatus}" class="px-2 pb-2">Applied</td>
+                <td th:text="${#temporals.format(jobApplication.createdAt, 'dd/MM/yy')}" class="px-2 pb-2">01 Jan 2026</td>
             </tr>
             </tbody>
         </table>
@@ -31,7 +81,8 @@
         <p th:if="${jobApplications.isEmpty()}">You have no saved applications yet.</p>
 
         <div>
-            <a href="/applications/create" class="ml-2 bg-blue-500 hover:bg-blue-700 hover:cursor-pointer text-white font-bold py-1 px-2 border border-blue-700 rounded">
+            <a href="/applications/create"
+               class="ml-2 bg-blue-500 hover:bg-blue-700 hover:cursor-pointer text-white font-bold py-1 px-2 border border-blue-700 rounded">
                 Create Application
             </a>
         </div>

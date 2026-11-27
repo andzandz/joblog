@@ -1,9 +1,12 @@
 package com.andycknight.joblog.jobapplication;
 
+import lombok.Getter;
+
+@Getter
 public enum JobApplicationEmploymentType {
     PERMANENT("Permanent"),
-    CONTRACT("Contract"),
-    FIXED_TERM("FTC");
+    FIXED_TERM("FTC"),
+    CONTRACT("Contract");
 
     private final String label;
 

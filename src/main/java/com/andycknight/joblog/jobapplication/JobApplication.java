@@ -79,12 +79,25 @@ public class JobApplication {
 
     }
 
-    public JobApplication(Long userId, String companyName, String recruiterName, String role) {
+    public JobApplication(
+            Long userId,
+            String companyName,
+            String recruiterName,
+            String role,
+            String location,
+            JobApplicationWorkplaceType workplaceType,
+            JobApplicationEmploymentType employmentType,
+            String listingUrl
+    ) {
         this.userId = userId;
         this.companyName = companyName;
         this.recruiterName = recruiterName;
         this.role = role;
         this.status = JobApplicationStatus.SAVED;
+        this.location = location;
+        this.workplaceType = workplaceType;
+        this.employmentType = employmentType;
+        this.listingUrl = listingUrl;
     }
 
     public String formattedStatus()
@@ -106,5 +119,27 @@ public class JobApplication {
         }
 
         return this.status.getLabel();
+    }
+
+    public boolean hasListingUrl()
+    {
+        return this.listingUrl != null && !this.listingUrl.isEmpty();
+    }
+
+    public String typeString()
+    {
+        if(this.workplaceType != null && this.employmentType != null) {
+            return this.workplaceType.getLabel() + ", " + this.employmentType.getLabel();
+        }
+
+        if(this.workplaceType != null) {
+            return this.workplaceType.getLabel();
+        }
+
+        if(this.employmentType != null) {
+            return this.employmentType.getLabel();
+        }
+
+        return null;
     }
 }

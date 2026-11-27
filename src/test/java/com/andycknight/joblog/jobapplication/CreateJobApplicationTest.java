@@ -92,6 +92,7 @@ class CreateJobApplicationTest {
                                 .param("companyName", "Example Ltd")
                                 .param("recruiterName", "Example Recruitment")
                                 .param("role", "Example Engineer")
+                                .param("workplaceType", "")
                 )
                 .andExpect(redirectedUrl("/applications"));
 
@@ -109,6 +110,10 @@ class CreateJobApplicationTest {
         assertThat(jobApplication.getCompanyName()).isEqualTo("Example Ltd");
         assertThat(jobApplication.getRecruiterName()).isEqualTo("Example Recruitment");
         assertThat(jobApplication.getRole()).isEqualTo("Example Engineer");
+        assertThat(jobApplication.getLocation()).isNull();
+        assertThat(jobApplication.getEmploymentType()).isNull();
+        assertThat(jobApplication.getWorkplaceType()).isNull();
+        assertThat(jobApplication.getListingUrl()).isNull();
     }
 
     @Test
@@ -119,6 +124,7 @@ class CreateJobApplicationTest {
                                 .with(csrf())
                                 .param("companyName", "Example Ltd")
                                 .param("role", "Example Engineer")
+                                .param("workplaceType", "")
                 )
                 .andExpect(redirectedUrl("/applications"));
 
@@ -136,6 +142,10 @@ class CreateJobApplicationTest {
         assertThat(jobApplication.getCompanyName()).isEqualTo("Example Ltd");
         assertThat(jobApplication.getRecruiterName()).isNull();
         assertThat(jobApplication.getRole()).isEqualTo("Example Engineer");
+        assertThat(jobApplication.getLocation()).isNull();
+        assertThat(jobApplication.getEmploymentType()).isNull();
+        assertThat(jobApplication.getWorkplaceType()).isNull();
+        assertThat(jobApplication.getListingUrl()).isNull();
     }
 
     @Test
@@ -146,6 +156,7 @@ class CreateJobApplicationTest {
                                 .with(csrf())
                                 .param("recruiterName", "Example Recruitment")
                                 .param("role", "Example Engineer")
+                                .param("workplaceType", "")
                 )
                 .andExpect(redirectedUrl("/applications"));
 
@@ -163,6 +174,46 @@ class CreateJobApplicationTest {
         assertThat(jobApplication.getCompanyName()).isNull();
         assertThat(jobApplication.getRecruiterName()).isEqualTo("Example Recruitment");
         assertThat(jobApplication.getRole()).isEqualTo("Example Engineer");
+        assertThat(jobApplication.getLocation()).isNull();
+        assertThat(jobApplication.getEmploymentType()).isNull();
+        assertThat(jobApplication.getWorkplaceType()).isNull();
+        assertThat(jobApplication.getListingUrl()).isNull();
+    }
+
+    @Test
+    void createJobApplicationStoresNewJobApplicationWithAllFields() throws Exception {
+        mockMvc.perform(
+                        post("/applications/create")
+                                .with(user("existinguser"))
+                                .with(csrf())
+                                .param("companyName", "Example Ltd")
+                                .param("recruiterName", "Example Recruitment")
+                                .param("role", "Example Engineer")
+                                .param("location", "Exampleville")
+                                .param("workplaceType", "HYBRID")
+                                .param("employmentType", "PERMANENT")
+                                .param("listingUrl", "example-test.andycknight.com/jobs/example-engineer")
+                )
+                .andExpect(redirectedUrl("/applications"));
+
+        assertThat(jobApplicationRepository.findAll())
+                .extracting(JobApplication::getRole)
+                .contains("Example Engineer");
+
+        assertThat(jobApplicationRepository.count()).isEqualTo(1);
+
+        JobApplication jobApplication = jobApplicationRepository.findAll().stream()
+                .filter(ja -> ja.getRole().equals("Example Engineer"))
+                .findFirst()
+                .orElseThrow();
+
+        assertThat(jobApplication.getCompanyName()).isEqualTo("Example Ltd");
+        assertThat(jobApplication.getRecruiterName()).isEqualTo("Example Recruitment");
+        assertThat(jobApplication.getRole()).isEqualTo("Example Engineer");
+        assertThat(jobApplication.getLocation()).isEqualTo("Exampleville");
+        assertThat(jobApplication.getEmploymentType()).isEqualTo(JobApplicationEmploymentType.PERMANENT);
+        assertThat(jobApplication.getWorkplaceType()).isEqualTo(JobApplicationWorkplaceType.HYBRID);
+        assertThat(jobApplication.getListingUrl()).isEqualTo("example-test.andycknight.com/jobs/example-engineer");
     }
 
 }

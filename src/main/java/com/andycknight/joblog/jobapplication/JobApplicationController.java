@@ -49,7 +49,11 @@ public class JobApplicationController {
                 user.getId(),
                 createJobApplicationForm.getCompanyName(),
                 createJobApplicationForm.getRecruiterName(),
-                createJobApplicationForm.getRole()
+                createJobApplicationForm.getRole(),
+                createJobApplicationForm.getLocation(),
+                createJobApplicationForm.getWorkplaceType(),
+                createJobApplicationForm.getEmploymentType(),
+                createJobApplicationForm.getListingUrl()
         );
         jobApplicationRepository.save(jobApplication);
 

@@ -22,15 +22,15 @@ class JobApplicationTest {
     }
 
     @ParameterizedTest
-    @MethodSource("formattedStatusLabels")
+    @MethodSource("formattedStatusProvider")
     void formattedStatus(JobApplicationStatus status, JobApplicationClosedBy closedBy, String expectedString) {
-        JobApplication jobApplication = new JobApplication(1L, "Example Ltd", "Example Recruitment", "Example Engineer");
+        JobApplication jobApplication = new JobApplication(1L, "Example Ltd", "Example Recruitment", "Example Engineer", null, null, null, null);
         jobApplication.setStatus(status);
         jobApplication.setClosedBy(closedBy);
         assertEquals(expectedString, jobApplication.formattedStatus());
     }
 
-    static Stream<Arguments> formattedStatusLabels() {
+    static Stream<Arguments> formattedStatusProvider() {
         return Stream.of(
                 arguments(JobApplicationStatus.SAVED,               null,                               "Saved"),
                 arguments(JobApplicationStatus.SAVED_UNAVAILABLE,   null,                               "Saved (unavailable)"),
@@ -49,6 +49,27 @@ class JobApplicationTest {
                 arguments(JobApplicationStatus.JOB_OFFERED,         null,                               "Job offered"),
                 arguments(JobApplicationStatus.JOB_OFFERED,         JobApplicationClosedBy.COMPANY,     "Job offered (withdrawn)"),
                 arguments(JobApplicationStatus.JOB_OFFERED,         JobApplicationClosedBy.CANDIDATE,   "Job offered (rejected)")
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("typeStringProvider")
+    void typeString(JobApplicationWorkplaceType workplaceType, JobApplicationEmploymentType employmentType, String expectedString) {
+        JobApplication jobApplication = new JobApplication(1L, "Example Ltd", "Example Recruitment", "Example Engineer", null, null, null, null);
+        jobApplication.setWorkplaceType(workplaceType);
+        jobApplication.setEmploymentType(employmentType);
+        assertEquals(expectedString, jobApplication.typeString());
+    }
+
+    static Stream<Arguments> typeStringProvider() {
+        return Stream.of(
+                arguments(null,                                 null,                                       null),
+                arguments(JobApplicationWorkplaceType.HYBRID,   null,                                       "Hybrid"),
+                arguments(JobApplicationWorkplaceType.ON_SITE,  null,                                       "On-site"),
+                arguments(null,                                 JobApplicationEmploymentType.PERMANENT,     "Permanent"),
+                arguments(null,                                 JobApplicationEmploymentType.FIXED_TERM,    "FTC"),
+                arguments(JobApplicationWorkplaceType.HYBRID,   JobApplicationEmploymentType.PERMANENT,     "Hybrid, Permanent"),
+                arguments(JobApplicationWorkplaceType.ON_SITE,  JobApplicationEmploymentType.FIXED_TERM,    "On-site, FTC")
         );
     }
 }
