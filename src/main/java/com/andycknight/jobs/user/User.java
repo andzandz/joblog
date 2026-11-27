@@ -31,8 +31,6 @@ public class User implements Serializable {
     @Column(nullable = false)
     private boolean enabled;
 
-    // ... additional members, often include @OneToMany mappings
-
     protected User() {
 
     }

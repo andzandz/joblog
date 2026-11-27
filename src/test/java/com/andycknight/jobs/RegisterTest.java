@@ -118,7 +118,7 @@ class RegisterTest {
     }
 
     @Test
-    void registerPersistsNewUserCorrectly() throws Exception {
+    void registerStoresNewUserCorrectly() throws Exception {
         mockMvc.perform(
                         post("/register")
                                 .param("username", "JohnSmith")

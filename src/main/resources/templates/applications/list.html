@@ -1,0 +1,40 @@
+<!doctype html>
+<html th:replace="~{fragments/layout :: content(~{::head},~{::main})}" lang="en">
+<th:block th:fragment="head">
+    <title>JobLog: Applications</title>
+</th:block>
+<th:block th:fragment="main">
+    <main class="text-center space-y-4">
+        <h1 class="text-2xl font-bold">JobLog: Applications</h1>
+
+        <table th:unless="${jobApplications.isEmpty()}" class="table-auto w-fit text-left mx-auto">
+            <thead>
+            <tr class="">
+                <th class="px-2">Company</th>
+                <th class="px-2">Recruiter</th>
+                <th class="px-2">Role</th>
+                <th class="px-2">Status</th>
+                <th class="px-2">Created</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="jobApplication : ${jobApplications}">
+                <td th:text="${jobApplication.companyName}" class="px-2">Example Ltd</td>
+                <td th:text="${jobApplication.recruiterName}" class="px-2">Best Recruitment Ltd</td>
+                <td th:text="${jobApplication.role}" class="px-2">Engineer</td>
+                <td th:text="${jobApplication.formattedStatus}" class="px-2">Applied</td>
+                <td th:text="${#temporals.format(jobApplication.createdAt, 'dd MMM yyyy')}" class="px-2">01 Jan 2026</td>
+            </tr>
+            </tbody>
+        </table>
+
+        <p th:if="${jobApplications.isEmpty()}">You have no saved applications yet.</p>
+
+        <div>
+            <a href="/applications/create" class="ml-2 bg-blue-500 hover:bg-blue-700 hover:cursor-pointer text-white font-bold py-1 px-2 border border-blue-700 rounded">
+                Create Application
+            </a>
+        </div>
+    </main>
+</th:block>
+</html>

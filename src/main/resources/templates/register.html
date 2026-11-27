@@ -6,17 +6,19 @@
 <th:block th:fragment="main">
     <main class="text-center space-y-4">
         <h1 class="text-2xl font-bold">JobLog: Register</h1>
-        <form th:action="@{/register}" method="post" class="space-y-2" th:object="${registerForm}" >
-            <div>
-                <label> Username:
-                    <input type="text" name="username" th:field="*{username}" class="bg-white text-black"/>
-                </label>
-            </div>
-            <div th:if="${#fields.hasErrors('username')}" th:errors="*{username}" class="font-bold">Username required</div>
-            <div>
-                <label> Password:
-                    <input type="password" name="password" th:field="*{password}" class="bg-white text-black"/>
-                </label>
+        <form th:action="@{/register}" method="post" class="space-y-2" th:object="${registerForm}">
+            <div class="space-y-2 mx-auto w-fit text-right">
+                <div>
+                    <label> Username:
+                        <input type="text" name="username" th:field="*{username}" class="bg-white text-black"/>
+                    </label>
+                </div>
+                <div th:if="${#fields.hasErrors('username')}" th:errors="*{username}" class="font-bold">Username required</div>
+                <div>
+                    <label> Password:
+                        <input type="password" name="password" th:field="*{password}" class="bg-white text-black"/>
+                    </label>
+                </div>
             </div>
             <div th:if="${#fields.hasErrors('password')}" th:errors="*{password}" class="font-bold">Password required</div>
             <div>
