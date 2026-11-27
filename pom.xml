@@ -9,10 +9,10 @@
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
     <groupId>com.andycknight</groupId>
-    <artifactId>jobs</artifactId>
+    <artifactId>joblog</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>jobs</name>
-    <description>jobs</description>
+    <name>joblog</name>
+    <description>joblog</description>
     <url/>
     <licenses>
         <license/>

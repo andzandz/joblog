@@ -1,4 +1,4 @@
-package com.andycknight.jobs.config;
+package com.andycknight.joblog.config;
 
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.ViewControllerRegistry;

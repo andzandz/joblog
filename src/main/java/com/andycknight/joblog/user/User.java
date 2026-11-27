@@ -1,4 +1,4 @@
-package com.andycknight.jobs.user;
+package com.andycknight.joblog.user;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

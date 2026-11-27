@@ -1,4 +1,4 @@
-package com.andycknight.jobs.security;
+package com.andycknight.joblog.security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

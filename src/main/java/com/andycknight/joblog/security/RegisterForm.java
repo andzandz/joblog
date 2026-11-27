@@ -1,4 +1,4 @@
-package com.andycknight.jobs.security;
+package com.andycknight.joblog.security;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

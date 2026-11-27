@@ -1,7 +1,7 @@
-package com.andycknight.jobs.security;
+package com.andycknight.joblog.security;
 
-import com.andycknight.jobs.user.User;
-import com.andycknight.jobs.user.UserRepository;
+import com.andycknight.joblog.user.User;
+import com.andycknight.joblog.user.UserRepository;
 import jakarta.validation.Valid;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.crypto.password.PasswordEncoder;

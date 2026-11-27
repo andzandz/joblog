@@ -1,8 +1,7 @@
-package com.andycknight.jobs.jobapplication;
+package com.andycknight.joblog.jobapplication;
 
-import com.andycknight.jobs.security.RegisterForm;
-import com.andycknight.jobs.user.User;
-import com.andycknight.jobs.user.UserRepository;
+import com.andycknight.joblog.user.User;
+import com.andycknight.joblog.user.UserRepository;
 import jakarta.validation.Valid;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -11,7 +10,6 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 public class JobApplicationController {

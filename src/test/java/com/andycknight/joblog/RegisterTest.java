@@ -1,7 +1,7 @@
-package com.andycknight.jobs;
+package com.andycknight.joblog;
 
-import com.andycknight.jobs.user.User;
-import com.andycknight.jobs.user.UserRepository;
+import com.andycknight.joblog.user.User;
+import com.andycknight.joblog.user.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

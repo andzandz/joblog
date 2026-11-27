@@ -1,6 +1,6 @@
-package com.andycknight.jobs.security;
+package com.andycknight.joblog.security;
 
-import com.andycknight.jobs.user.UserRepository;
+import com.andycknight.joblog.user.UserRepository;
 import org.jspecify.annotations.NullMarked;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;

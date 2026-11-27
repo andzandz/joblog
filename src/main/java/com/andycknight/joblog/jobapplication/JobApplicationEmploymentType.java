@@ -1,4 +1,4 @@
-package com.andycknight.jobs.jobapplication;
+package com.andycknight.joblog.jobapplication;
 
 public enum JobApplicationEmploymentType {
     PERMANENT("Permanent"),

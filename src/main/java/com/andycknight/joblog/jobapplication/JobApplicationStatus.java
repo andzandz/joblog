@@ -1,4 +1,4 @@
-package com.andycknight.jobs.jobapplication;
+package com.andycknight.joblog.jobapplication;
 
 import lombok.Getter;
 
