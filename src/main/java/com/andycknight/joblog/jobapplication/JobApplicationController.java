@@ -9,12 +9,12 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.Objects;
+import java.util.ArrayList;
+import java.util.List;
 
 @Controller
 public class JobApplicationController {
@@ -26,11 +26,60 @@ public class JobApplicationController {
         this.userRepository = users;
     }
 
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public String handleBadParameter(MethodArgumentTypeMismatchException ex) {
+        return "redirect:/applications";
+    }
+
     @GetMapping("/applications")
-    public String list(@AuthenticationPrincipal UserDetails principal, Model model) {
+    public String list(
+            @AuthenticationPrincipal UserDetails principal,
+            @RequestParam(required = false)
+            String status,
+            @RequestParam(required = false)
+            boolean active,
+            @RequestParam(required = false)
+            boolean closed,
+            Model model) {
         User user = userRepository.findByUsername(principal.getUsername()).orElseThrow();
-        model.addAttribute("jobApplications", jobApplicationRepository.findByUserIdOrderByCreatedAtDesc(user.getId()));
+
+        model.addAttribute("filter", active ? "active" : closed ? "closed" : status);
+        model.addAttribute("jobApplications", this.getJobApplicationsListForUser(user, status, active, closed));
+
         return "applications/list";
+    }
+
+    private List<JobApplication> getJobApplicationsListForUser(User user, String status, boolean active, boolean closed) {
+        if(active) {
+            return jobApplicationRepository.findByUserIdAndClosedByNullAndStatusInOrderByCreatedAtDesc(
+                    user.getId(),
+                    new JobApplicationStatus[]{
+                            JobApplicationStatus.SCREENED,
+                            JobApplicationStatus.INTERVIEW_BOOKED,
+                            JobApplicationStatus.INTERVIEWED,
+                            JobApplicationStatus.JOB_OFFERED,
+                            JobApplicationStatus.OFFER_ACCEPTED,
+                    }
+            );
+        }
+        else if("applied".equals(status)) {
+            return jobApplicationRepository.findByUserIdAndClosedByNullAndStatusInOrderByCreatedAtDesc(
+                    user.getId(),
+                    new JobApplicationStatus[]{JobApplicationStatus.APPLIED}
+            );
+        }
+        else if("saved".equals(status)) {
+            return jobApplicationRepository.findByUserIdAndStatusInOrderByCreatedAtDesc(
+                    user.getId(),
+                    new JobApplicationStatus[]{JobApplicationStatus.SAVED, JobApplicationStatus.SAVED_UNAVAILABLE}
+            );
+        } else if (closed) {
+            return jobApplicationRepository.findByUserIdAndClosedByInOrderByCreatedAtDesc(
+                    user.getId(),
+                    new JobApplicationClosedBy[]{JobApplicationClosedBy.COMPANY, JobApplicationClosedBy.CANDIDATE}
+            );
+        }
+        return jobApplicationRepository.findByUserIdOrderByCreatedAtDesc(user.getId());
     }
 
     @GetMapping("/applications/create")
@@ -73,7 +122,7 @@ public class JobApplicationController {
         User user = userRepository.findByUsername(userDetails.getUsername())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
-        if(!user.getId().equals(jobApplication.getUserId())) {
+        if (!user.getId().equals(jobApplication.getUserId())) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
 
@@ -102,7 +151,7 @@ public class JobApplicationController {
         User user = userRepository.findByUsername(userDetails.getUsername())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
-        if(!user.getId().equals(jobApplication.getUserId())) {
+        if (!user.getId().equals(jobApplication.getUserId())) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
 

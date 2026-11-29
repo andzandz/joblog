@@ -9,4 +9,7 @@ public interface JobApplicationRepository extends JpaRepository<JobApplication, 
 {
     Optional<JobApplication> findById(long id);
     List<JobApplication> findByUserIdOrderByCreatedAtDesc(Long userId);
+    List<JobApplication> findByUserIdAndClosedByInOrderByCreatedAtDesc(Long userId, JobApplicationClosedBy[] closedBy);
+    List<JobApplication> findByUserIdAndStatusInOrderByCreatedAtDesc(Long userId, JobApplicationStatus[] closedBy);
+    List<JobApplication> findByUserIdAndClosedByNullAndStatusInOrderByCreatedAtDesc(Long userId, JobApplicationStatus[] closedBy);
 }
