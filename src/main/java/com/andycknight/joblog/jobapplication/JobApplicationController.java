@@ -3,13 +3,18 @@ package com.andycknight.joblog.jobapplication;
 import com.andycknight.joblog.user.User;
 import com.andycknight.joblog.user.UserRepository;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.Objects;
 
 @Controller
 public class JobApplicationController {
@@ -55,6 +60,63 @@ public class JobApplicationController {
                 createJobApplicationForm.getEmploymentType(),
                 createJobApplicationForm.getListingUrl()
         );
+        jobApplicationRepository.save(jobApplication);
+
+        return "redirect:/applications";
+    }
+
+    @GetMapping("/applications/{jobApplicationId}/edit")
+    public String editForm(@AuthenticationPrincipal UserDetails userDetails, @PathVariable Long jobApplicationId, Model model) {
+        JobApplication jobApplication = jobApplicationRepository.findById(jobApplicationId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+
+        User user = userRepository.findByUsername(userDetails.getUsername())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+
+        if(!user.getId().equals(jobApplication.getUserId())) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+
+        UpdateJobApplicationForm updateJobApplicationForm = UpdateJobApplicationForm.from(jobApplication);
+
+        model.addAttribute("jobApplication", jobApplication);
+        model.addAttribute("updateJobApplicationForm", updateJobApplicationForm);
+        model.addAttribute("workplaceTypes", JobApplicationWorkplaceType.values());
+        model.addAttribute("employmentTypes", JobApplicationEmploymentType.values());
+        model.addAttribute("statuses", JobApplicationStatus.values());
+        model.addAttribute("closedByValues", JobApplicationClosedBy.values());
+        return "applications/edit";
+    }
+
+    @PostMapping("/applications/{jobApplicationId}/update")
+    public String update(
+            @AuthenticationPrincipal UserDetails userDetails,
+            @PathVariable Long jobApplicationId,
+            @Valid UpdateJobApplicationForm updateJobApplicationForm,
+            BindingResult bindingResult,
+            Model model
+    ) {
+        JobApplication jobApplication = jobApplicationRepository.findById(jobApplicationId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+
+        User user = userRepository.findByUsername(userDetails.getUsername())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+
+        if(!user.getId().equals(jobApplication.getUserId())) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("jobApplication", jobApplication);
+            model.addAttribute("updateJobApplicationForm", updateJobApplicationForm);
+            model.addAttribute("workplaceTypes", JobApplicationWorkplaceType.values());
+            model.addAttribute("employmentTypes", JobApplicationEmploymentType.values());
+            model.addAttribute("statuses", JobApplicationStatus.values());
+            model.addAttribute("closedByValues", JobApplicationClosedBy.values());
+            return "applications/edit";
+        }
+
+        updateJobApplicationForm.applyTo(jobApplication);
         jobApplicationRepository.save(jobApplication);
 
         return "redirect:/applications";

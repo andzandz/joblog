@@ -22,57 +22,53 @@ public class JobApplication {
     @CreationTimestamp
     private Instant createdAt;
 
-    @Getter
+    @Getter @Setter
     private String companyName;
 
-    @Getter
+    @Getter @Setter
     private String recruiterName;
 
-    @Getter
+    @Getter @Setter
     private String role;
 
-    @Getter
+    @Getter @Setter
     private String location;
 
     @Enumerated(EnumType.STRING)
-    @Getter
-    @Setter
+    @Getter @Setter
     private JobApplicationWorkplaceType workplaceType;
 
     @Enumerated(EnumType.STRING)
-    @Getter
-    @Setter
+    @Getter @Setter
     private JobApplicationEmploymentType employmentType;
 
-    @Getter
+    @Getter @Setter
     private String listingUrl;
 
     @Enumerated(EnumType.STRING)
-    @Getter
-    @Setter
+    @Getter @Setter
     private JobApplicationStatus status;
 
     @Enumerated(EnumType.STRING)
-    @Getter
-    @Setter
+    @Getter @Setter
     private JobApplicationClosedBy closedBy;
 
-    @Getter
+    @Getter @Setter
     private int interviewStage;
 
-    @Getter
+    @Getter @Setter
     private int interviewStageCount;
 
-    @Getter
+    @Getter @Setter
     private Instant appliedAt;
 
-    @Getter
+    @Getter @Setter
     private Instant nextInterviewAt;
 
-    @Getter
+    @Getter @Setter
     private Instant closedAt;
 
-    @Getter
+    @Getter @Setter
     private String notes;
 
     protected JobApplication() {
