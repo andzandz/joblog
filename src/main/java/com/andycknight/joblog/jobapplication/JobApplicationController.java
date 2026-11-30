@@ -115,15 +115,7 @@ public class JobApplicationController {
 
     @GetMapping("/applications/{jobApplicationId}/edit")
     public String editForm(@AuthenticationPrincipal UserDetails userDetails, @PathVariable Long jobApplicationId, Model model) {
-        JobApplication jobApplication = jobApplicationRepository.findById(jobApplicationId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-
-        User user = userRepository.findByUsername(userDetails.getUsername())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-
-        if (!user.getId().equals(jobApplication.getUserId())) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-        }
+        JobApplication jobApplication = getJobApplicationByIdOwnedByUsername(jobApplicationId, userDetails.getUsername());
 
         UpdateJobApplicationForm updateJobApplicationForm = UpdateJobApplicationForm.from(jobApplication);
 
@@ -136,6 +128,14 @@ public class JobApplicationController {
         return "applications/edit";
     }
 
+    private JobApplication getJobApplicationByIdOwnedByUsername(Long jobApplicationId, String username) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+
+        return jobApplicationRepository.findByIdAndUserId(jobApplicationId, user.getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    }
+
     @PatchMapping("/applications/{jobApplicationId}")
     public String update(
             @AuthenticationPrincipal UserDetails userDetails,
@@ -144,15 +144,7 @@ public class JobApplicationController {
             BindingResult bindingResult,
             Model model
     ) {
-        JobApplication jobApplication = jobApplicationRepository.findById(jobApplicationId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-
-        User user = userRepository.findByUsername(userDetails.getUsername())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-
-        if (!user.getId().equals(jobApplication.getUserId())) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-        }
+        JobApplication jobApplication = getJobApplicationByIdOwnedByUsername(jobApplicationId, userDetails.getUsername());
 
         if (bindingResult.hasErrors()) {
             model.addAttribute("jobApplication", jobApplication);

@@ -8,6 +8,7 @@ import java.util.Optional;
 public interface JobApplicationRepository extends JpaRepository<JobApplication, Long>
 {
     Optional<JobApplication> findById(long id);
+    Optional<JobApplication> findByIdAndUserId(long id, Long userId);
     List<JobApplication> findByUserIdOrderByCreatedAtDesc(Long userId);
     List<JobApplication> findByUserIdAndClosedByInOrderByCreatedAtDesc(Long userId, JobApplicationClosedBy[] closedBy);
     List<JobApplication> findByUserIdAndStatusInOrderByCreatedAtDesc(Long userId, JobApplicationStatus[] closedBy);

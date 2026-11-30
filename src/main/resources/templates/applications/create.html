@@ -6,7 +6,8 @@
 <th:block th:fragment="main">
     <main class="text-center space-y-4">
         <h1 class="text-2xl font-bold">JobLog: Create Application</h1>
-        <form th:action="@{/applications}" method="post" class="space-y-2" th:object="${createJobApplicationForm}" >
+        <form class="space-y-2"
+              th:action="@{/applications}" method="post" th:object="${createJobApplicationForm}">
             <div class="mx-auto w-fit text-right space-y-2">
                 <div>
                     <div>
@@ -29,7 +30,9 @@
                             <input type="text" th:field="*{role}" class="bg-white text-black w-48 px-1"/>
                         </label>
                     </div>
-                    <div th:if="${#fields.hasErrors('role')}" th:errors="*{role}" class="font-bold text-center">Role required</div>
+                    <div th:if="${#fields.hasErrors('role')}" th:errors="*{role}" class="font-bold text-center">Role
+                        required
+                    </div>
                 </div>
                 <div>
                     <label> Location:
@@ -69,8 +72,9 @@
                 </div>
             </div>
             <div class="space-x-4 mt-4">
-                <input type="submit" class="bg-blue-500 hover:bg-blue-700 hover:cursor-pointer text-white font-bold py-1 px-2 border border-blue-700 rounded"
-                       value="Create" />
+                <input type="submit"
+                       class="bg-blue-500 hover:bg-blue-700 hover:cursor-pointer text-white font-bold py-1 px-2 border border-blue-700 rounded"
+                       value="Create"/>
 
                 <a th:href="@{/applications}" class="text-blue-500 underline">Back</a>
             </div>

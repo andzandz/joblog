@@ -6,8 +6,9 @@
 <th:block th:fragment="main">
     <main class="text-center space-y-4">
         <h1 class="text-2xl font-bold">JobLog: Edit Application</h1>
-        <form th:action="@{/applications/{id}(id=${jobApplication.id})}" th:method="patch"
-              th:object="${updateJobApplicationForm}" class="space-y-2">
+        <form class="space-y-2"
+              th:action="@{/applications/{id}(id=${jobApplication.id})}" th:method="patch"
+              th:object="${updateJobApplicationForm}">
             <div class="mx-auto w-64 sm:w-fit text-left sm:text-right space-y-2">
                 <div>
                     <label> Company:

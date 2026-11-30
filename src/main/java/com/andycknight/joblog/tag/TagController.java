@@ -66,14 +66,7 @@ public class TagController {
 
     @GetMapping("/tags/{tagId}/edit")
     public String edit(@AuthenticationPrincipal UserDetails userDetails, @PathVariable Long tagId, Model model) {
-        Tag tag = tagRepository.findById(tagId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-
-        User user = userRepository.findByUsername(userDetails.getUsername())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-        if (!user.getId().equals(tag.getUserId())) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-        }
+        Tag tag = this.getTagByIdOwnedByUsername(tagId, userDetails.getUsername());
 
         TagForm tagForm = TagForm.from(tag);
 
@@ -82,22 +75,23 @@ public class TagController {
         return "tags/edit";
     }
 
-    @PatchMapping("/tags/{jobApplicationId}")
+    private Tag getTagByIdOwnedByUsername(Long tagId, String username) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+
+        return tagRepository.findByIdAndUserId(tagId, user.getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    }
+
+    @PatchMapping("/tags/{tagId}")
     public String update(
             @AuthenticationPrincipal UserDetails userDetails,
-            @PathVariable Long jobApplicationId,
+            @PathVariable Long tagId,
             @Valid TagForm tagForm,
             BindingResult bindingResult,
             Model model
     ) {
-        Tag tag = tagRepository.findById(jobApplicationId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-
-        User user = userRepository.findByUsername(userDetails.getUsername())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-        if (!user.getId().equals(tag.getUserId())) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-        }
+        Tag tag = this.getTagByIdOwnedByUsername(tagId, userDetails.getUsername());
 
         if (bindingResult.hasErrors()) {
             model.addAttribute("tag", tag);
@@ -107,6 +101,19 @@ public class TagController {
 
         tagForm.applyTo(tag);
         tagRepository.save(tag);
+
+        return "redirect:/tags";
+    }
+
+    @DeleteMapping("/tags/{tagId}")
+    public String destroy(
+            @AuthenticationPrincipal UserDetails userDetails,
+            @PathVariable Long tagId,
+            Model model
+    ) {
+        Tag tag = this.getTagByIdOwnedByUsername(tagId, userDetails.getUsername());
+
+        tagRepository.delete(tag);
 
         return "redirect:/tags";
     }
