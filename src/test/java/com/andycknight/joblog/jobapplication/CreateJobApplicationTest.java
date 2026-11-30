@@ -51,9 +51,9 @@ class CreateJobApplicationTest {
 
 
     @Test
-    void createJobApplicationDisplaysValidationForMissingRole() throws Exception {
+    void storeJobApplicationDisplaysValidationForMissingRole() throws Exception {
         mockMvc.perform(
-                        post("/applications/create")
+                        post("/applications")
                                 .with(user("existinguser"))
                                 .with(csrf())
                                 .param("companyName", "Example Ltd")
@@ -68,9 +68,9 @@ class CreateJobApplicationTest {
     }
 
     @Test
-    void createJobApplicationDisplaysValidationForMissingCompanyAndRecruiter() throws Exception {
+    void storeJobApplicationDisplaysValidationForMissingCompanyAndRecruiter() throws Exception {
         mockMvc.perform(
-                        post("/applications/create")
+                        post("/applications")
                                 .with(user("existinguser"))
                                 .with(csrf())
                                 .param("role", "Example Engineer")
@@ -84,9 +84,9 @@ class CreateJobApplicationTest {
     }
 
     @Test
-    void createJobApplicationStoresNewJobApplicationWithCompanyAndRecruiterSuccessfully() throws Exception {
+    void storeJobApplicationStoresNewJobApplicationWithCompanyAndRecruiterSuccessfully() throws Exception {
         mockMvc.perform(
-                        post("/applications/create")
+                        post("/applications")
                                 .with(user("existinguser"))
                                 .with(csrf())
                                 .param("companyName", "Example Ltd")
@@ -117,9 +117,9 @@ class CreateJobApplicationTest {
     }
 
     @Test
-    void createJobApplicationStoresNewJobApplicationWithCompanyButRecruiterBlankSuccessfully() throws Exception {
+    void storeJobApplicationStoresNewJobApplicationWithCompanyButRecruiterBlankSuccessfully() throws Exception {
         mockMvc.perform(
-                        post("/applications/create")
+                        post("/applications")
                                 .with(user("existinguser"))
                                 .with(csrf())
                                 .param("companyName", "Example Ltd")
@@ -149,9 +149,9 @@ class CreateJobApplicationTest {
     }
 
     @Test
-    void createJobApplicationStoresNewJobApplicationWithRecruiterButCompanyBlankSuccessfully() throws Exception {
+    void storeJobApplicationStoresNewJobApplicationWithRecruiterButCompanyBlankSuccessfully() throws Exception {
         mockMvc.perform(
-                        post("/applications/create")
+                        post("/applications")
                                 .with(user("existinguser"))
                                 .with(csrf())
                                 .param("recruiterName", "Example Recruitment")
@@ -181,9 +181,9 @@ class CreateJobApplicationTest {
     }
 
     @Test
-    void createJobApplicationStoresNewJobApplicationWithAllFields() throws Exception {
+    void storeJobApplicationStoresNewJobApplicationWithAllFields() throws Exception {
         mockMvc.perform(
-                        post("/applications/create")
+                        post("/applications")
                                 .with(user("existinguser"))
                                 .with(csrf())
                                 .param("companyName", "Example Ltd")

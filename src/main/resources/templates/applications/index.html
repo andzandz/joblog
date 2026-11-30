@@ -7,7 +7,7 @@
     <main class="space-y-4">
         <h1 class="text-2xl font-bold text-center">JobLog: Applications</h1>
 
-        <div class="flex space-x-2 justify-center mb-6">
+        <div class="flex flex-wrap space-x-2 justify-center mb-2">
             <div>Filter: </div>
             <a th:href="${filter == null} ? null : @{/applications}"
                th:classappend="${filter == null} ? 'font-bold' : 'text-blue-500 underline'"
@@ -15,7 +15,7 @@
             <div>|</div>
             <a th:href="${filter == 'active'} ? null : @{/applications(active=true)}"
                th:classappend="${filter == 'active'} ? 'font-bold' : 'text-blue-500 underline'"
-               th:aria-current="${filter == 'active'} ? 'page'">Active</a>
+               th:aria-current="${filter == 'active'} ? 'page'">Active&nbsp;(screened)</a>
             <div>|</div>
             <a th:href="${filter == 'applied'} ? null : @{/applications(status=applied)}"
                th:classappend="${filter == 'applied'} ? 'font-bold' : 'text-blue-500 underline'"
@@ -28,6 +28,10 @@
             <a th:href="${filter == 'closed'} ? null : @{/applications(closed=true)}"
                th:classappend="${filter == 'closed'} ? 'font-bold' : 'text-blue-500 underline'"
                th:aria-current="${filter == 'closed'} ? 'page'">Closed</a>
+        </div>
+
+        <div class="text-center">
+            <a th:href="@{/tags}" class="text-blue-500 underline">Manage tags...</a>
         </div>
 
         <div th:each="jobApplication : ${jobApplications}" class="bg-gray-800 rounded-lg p-1 lg:hidden text-sm max-w-96 mx-auto">

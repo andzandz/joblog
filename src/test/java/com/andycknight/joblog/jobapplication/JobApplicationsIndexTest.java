@@ -4,9 +4,6 @@ import com.andycknight.joblog.user.User;
 import com.andycknight.joblog.user.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
@@ -17,16 +14,10 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
-import java.time.Instant;
-import java.time.temporal.ChronoUnit;
-import java.util.stream.Stream;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.stringContainsInOrder;
-import static org.junit.jupiter.params.provider.Arguments.arguments;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -35,7 +26,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Testcontainers
 @SpringBootTest
 @AutoConfigureMockMvc
-class ListJobApplicationsTest {
+class JobApplicationsIndexTest {
     @Autowired
     private MockMvc mockMvc;
 
@@ -80,7 +71,7 @@ class ListJobApplicationsTest {
 
 
     @Test
-    void listJobApplicationsReturnsHttp302WhenNotLoggedIn() throws Exception {
+    void jobApplicationsIndexReturnsHttp302WhenNotLoggedIn() throws Exception {
         mockMvc.perform(
                         get("/applications/")
                 )
@@ -89,7 +80,7 @@ class ListJobApplicationsTest {
     }
 
     @Test
-    void listJobApplicationsDisplaysListOfUserOwnedJobApplicationsOnly() throws Exception {
+    void jobApplicationsIndexDisplaysListOfUserOwnedJobApplicationsOnly() throws Exception {
         String body = mockMvc.perform(
                         get("/applications")
                                 .with(user("existinguser"))
@@ -106,7 +97,7 @@ class ListJobApplicationsTest {
     }
 
     @Test
-    void listJobApplicationsRedirectsWithoutParametersWhenBadParametersProvided() throws Exception {
+    void jobApplicationsIndexRedirectsWithoutParametersWhenBadParametersProvided() throws Exception {
         mockMvc.perform(
                         get("/applications")
                                 .with(user("existinguser"))
@@ -117,7 +108,7 @@ class ListJobApplicationsTest {
     }
 
     @Test
-    void listJobApplicationsWithClosedTrueDisplaysListOfUserOwnedClosedJobApplicationsOnly() throws Exception {
+    void jobApplicationsIndexWithClosedTrueDisplaysListOfUserOwnedClosedJobApplicationsOnly() throws Exception {
         JobApplication jobApplication1 = new JobApplication(
                 this.user.getId(),
                 "Example Company Closed Ltd",
@@ -173,7 +164,7 @@ class ListJobApplicationsTest {
     }
 
     @Test
-    void listJobApplicationsWithStatusSavedDisplaysListOfUserOwnedSavedJobApplicationsOnly() throws Exception {
+    void jobApplicationsIndexWithStatusSavedDisplaysListOfUserOwnedSavedJobApplicationsOnly() throws Exception {
         this.seedJobApplication("Example Saved Ltd", JobApplicationStatus.SAVED, null);
         this.seedJobApplication("Example Saved Unavailable Ltd", JobApplicationStatus.SAVED_UNAVAILABLE, null);
         this.seedJobApplication("Example Applied Ltd", JobApplicationStatus.APPLIED, null);
@@ -208,7 +199,7 @@ class ListJobApplicationsTest {
     }
 
     @Test
-    void listJobApplicationsWithStatusAppliedDisplaysListOfUserOwnedAppliedJobApplicationsOnly() throws Exception {
+    void jobApplicationsIndexWithStatusAppliedDisplaysListOfUserOwnedAppliedJobApplicationsOnly() throws Exception {
         this.seedJobApplication("Example Saved Ltd", JobApplicationStatus.SAVED, null);
         this.seedJobApplication("Example Saved Unavailable Ltd", JobApplicationStatus.SAVED_UNAVAILABLE, null);
         this.seedJobApplication("Example Applied Ltd", JobApplicationStatus.APPLIED, null);
@@ -245,7 +236,7 @@ class ListJobApplicationsTest {
     }
 
     @Test
-    void listJobApplicationsWithActiveTrueDisplaysListOfActiveJobApplicationsOnly() throws Exception {
+    void jobApplicationsIndexWithActiveTrueDisplaysListOfActiveJobApplicationsOnly() throws Exception {
         this.seedJobApplication("Example Saved Ltd", JobApplicationStatus.SAVED, null);
         this.seedJobApplication("Example Saved Unavailable Ltd", JobApplicationStatus.SAVED_UNAVAILABLE, null);
         this.seedJobApplication("Example Applied Ltd", JobApplicationStatus.APPLIED, null);

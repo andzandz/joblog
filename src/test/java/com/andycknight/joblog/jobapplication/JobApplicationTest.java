@@ -17,10 +17,6 @@ import static org.junit.jupiter.params.provider.Arguments.arguments;
 @SpringBootTest
 class JobApplicationTest {
 
-    @Test
-    void contextLoads() {
-    }
-
     @ParameterizedTest
     @MethodSource("formattedStatusProvider")
     void formattedStatus(JobApplicationStatus status, JobApplicationClosedBy closedBy, String expectedString) {

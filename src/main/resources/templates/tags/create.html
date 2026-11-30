@@ -1,0 +1,34 @@
+<!doctype html>
+<html th:replace="~{fragments/layout :: content(~{::head},~{::main})}" lang="en">
+<th:block th:fragment="head">
+    <title>JobLog: Create Tag</title>
+</th:block>
+<th:block th:fragment="main">
+    <main class="text-center space-y-4">
+        <h1 class="text-2xl font-bold">JobLog: Create Tag</h1>
+        <form th:action="@{/tags}" method="post" class="space-y-2" th:object="${tagForm}" >
+            <div class="mx-auto w-fit text-right space-y-2">
+                <div>
+                    <div>
+                        <label> Name:
+                            <input type="text" th:field="*{name}" class="bg-white text-black w-48 px-1"/>
+                        </label>
+                    </div>
+                    <div th:if="${#fields.hasErrors('name')}" th:errors="*{name}" class="font-bold text-center">Name required</div>
+                </div>
+                <div>
+                    <label> Description:
+                        <textarea rows="3" th:field="*{description}" class="bg-white text-black w-48 px-1"></textarea>
+                    </label>
+                </div>
+            </div>
+            <div class="space-x-4 mt-4">
+                <input type="submit" class="bg-blue-500 hover:bg-blue-700 hover:cursor-pointer text-white font-bold py-1 px-2 border border-blue-700 rounded"
+                       value="Create" />
+
+                <a th:href="@{/tags}" class="text-blue-500 underline">Back</a>
+            </div>
+        </form>
+    </main>
+</th:block>
+</html>

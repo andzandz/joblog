@@ -32,6 +32,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @Testcontainers
@@ -112,7 +113,7 @@ class EditJobApplicationTest {
     @Test
     void updateJobApplicationShowsValidationErrorWhenRoleMissing() throws Exception {
         mockMvc.perform(
-                        post("/applications/" + jobApplication.getId() + "/update")
+                        patch("/applications/" + jobApplication.getId())
                                 .with(user("existinguser"))
                                 .with(csrf())
                                 .param("companyName", "Example Ltd updated")
@@ -134,7 +135,7 @@ class EditJobApplicationTest {
     @Test
     void updateJobApplicationShowsValidationErrorWhenCompanyAndRecruiterMissing() throws Exception {
         mockMvc.perform(
-                        post("/applications/" + jobApplication.getId() + "/update")
+                        patch("/applications/" + jobApplication.getId())
                                 .with(user("existinguser"))
                                 .with(csrf())
                                 .param("role", "Example Engineer updated")
@@ -155,7 +156,7 @@ class EditJobApplicationTest {
     @Test
     void updateJobApplicationUpdatesMinimalFieldsSuccessfully() throws Exception {
         mockMvc.perform(
-                        post("/applications/" + jobApplication.getId() + "/update")
+                        patch("/applications/" + jobApplication.getId())
                                 .with(user("existinguser"))
                                 .with(csrf())
                                 .param("companyName", "Example Ltd updated")
@@ -188,7 +189,7 @@ class EditJobApplicationTest {
         jobApplicationRepository.save(jobApplication);
 
         mockMvc.perform(
-                        post("/applications/" + jobApplication.getId() + "/update")
+                        patch("/applications/" + jobApplication.getId())
                                 .with(user("existinguser"))
                                 .with(csrf())
                                 .param("companyName", "Example Ltd updated")
@@ -244,7 +245,7 @@ class EditJobApplicationTest {
         jobApplicationRepository.save(jobApplication);
 
         mockMvc.perform(
-                        post("/applications/" + jobApplication.getId() + "/update")
+                        patch("/applications/" + jobApplication.getId())
                                 .with(user("existinguser"))
                                 .with(csrf())
                                 .param("companyName", "Example Ltd updated")
@@ -287,7 +288,7 @@ class EditJobApplicationTest {
     @Test
     void updateJobApplicationReturnsHttp404WhenJobApplicationBelongsToAnotherUser() throws Exception {
         mockMvc.perform(
-                        post("/applications/" + jobApplication.getId() + "/update")
+                        patch("/applications/" + jobApplication.getId())
                                 .with(user("existinguser2"))
                                 .with(csrf())
                                 .param("companyName", "Example Ltd updated")
@@ -314,7 +315,7 @@ class EditJobApplicationTest {
     @Test
     void updateJobApplicationUpdatesAllFieldsSuccessfully() throws Exception {
         mockMvc.perform(
-                        post("/applications/" + jobApplication.getId() + "/update")
+                        patch("/applications/" + jobApplication.getId())
                                 .with(user("existinguser"))
                                 .with(csrf())
                                 .param("companyName", "Example Ltd updated")

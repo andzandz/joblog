@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Controller
@@ -21,9 +20,9 @@ public class JobApplicationController {
     private final JobApplicationRepository jobApplicationRepository;
     private final UserRepository userRepository;
 
-    public JobApplicationController(JobApplicationRepository jobApplicationRepository, UserRepository users) {
+    public JobApplicationController(JobApplicationRepository jobApplicationRepository, UserRepository userRepository) {
         this.jobApplicationRepository = jobApplicationRepository;
-        this.userRepository = users;
+        this.userRepository = userRepository;
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
@@ -32,7 +31,7 @@ public class JobApplicationController {
     }
 
     @GetMapping("/applications")
-    public String list(
+    public String index(
             @AuthenticationPrincipal UserDetails principal,
             @RequestParam(required = false)
             String status,
@@ -46,7 +45,7 @@ public class JobApplicationController {
         model.addAttribute("filter", active ? "active" : closed ? "closed" : status);
         model.addAttribute("jobApplications", this.getJobApplicationsListForUser(user, status, active, closed));
 
-        return "applications/list";
+        return "applications/index";
     }
 
     private List<JobApplication> getJobApplicationsListForUser(User user, String status, boolean active, boolean closed) {
@@ -83,12 +82,12 @@ public class JobApplicationController {
     }
 
     @GetMapping("/applications/create")
-    public String createForm(@AuthenticationPrincipal UserDetails user, CreateJobApplicationForm createJobApplicationForm) {
+    public String create(@AuthenticationPrincipal UserDetails user, CreateJobApplicationForm createJobApplicationForm) {
         return "applications/create";
     }
 
-    @PostMapping("/applications/create")
-    public String create(
+    @PostMapping("/applications")
+    public String store(
             @AuthenticationPrincipal UserDetails principal,
             @Valid CreateJobApplicationForm createJobApplicationForm,
             BindingResult bindingResult
@@ -137,7 +136,7 @@ public class JobApplicationController {
         return "applications/edit";
     }
 
-    @PostMapping("/applications/{jobApplicationId}/update")
+    @PatchMapping("/applications/{jobApplicationId}")
     public String update(
             @AuthenticationPrincipal UserDetails userDetails,
             @PathVariable Long jobApplicationId,

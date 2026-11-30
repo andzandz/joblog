@@ -6,10 +6,9 @@
 <th:block th:fragment="main">
     <main class="text-center space-y-4">
         <h1 class="text-2xl font-bold">JobLog: Edit Application</h1>
-        <form method="post" th:action="@{/applications/{id}/update(id=${jobApplication.id})}"
+        <form th:action="@{/applications/{id}(id=${jobApplication.id})}" th:method="patch"
               th:object="${updateJobApplicationForm}" class="space-y-2">
-            <!--                 -->
-            <div class="mx-auto w-fit text-right space-y-2">
+            <div class="mx-auto w-64 sm:w-fit text-left sm:text-right space-y-2">
                 <div>
                     <label> Company:
                         <input type="text" th:field="*{companyName}" class="bg-white text-black w-56 px-1"/>
@@ -76,7 +75,7 @@
                     </label>
                 </div>
                 <div th:if="${jobApplication.appliedAt != null}"> Applied at:
-                    <div class="w-56 px-1 inline-block text-left"
+                    <div class="w-56 inline-block text-left"
                          th:text="${#temporals.format(jobApplication.appliedAt, 'dd MMM yyyy', 'Europe/London')}">
                         01 Nov 2026
                     </div>
@@ -117,7 +116,7 @@
                     </label>
                 </div>
                 <div th:if="${jobApplication.closedAt != null}"> Rejected / Withdrawn at:
-                    <div class="w-56 px-1 inline-block text-left"
+                    <div class="w-56 inline-block text-left"
                          th:text="${#temporals.format(jobApplication.closedAt, 'dd MMM yyyy', 'Europe/London')}">
                         01 Nov 2026
                     </div>
