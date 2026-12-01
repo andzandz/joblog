@@ -1,11 +1,14 @@
 package com.andycknight.joblog.jobapplication;
 
+import com.andycknight.joblog.tag.Tag;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.Instant;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "job_applications")
@@ -71,6 +74,14 @@ public class JobApplication {
     @Getter @Setter
     private String notes;
 
+    @Getter
+    @ManyToMany
+    @JoinTable(
+            name = "job_application_tag",
+            joinColumns = @JoinColumn(name = "job_application_id"),
+            inverseJoinColumns = @JoinColumn(name = "tag_id"))
+    private Set<Tag> appliedTags = new HashSet<>();
+
     protected JobApplication() {
 
     }
@@ -96,6 +107,22 @@ public class JobApplication {
         this.listingUrl = listingUrl;
     }
 
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        return o instanceof JobApplication other
+                && id != null
+                && id.equals(other.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        // Avoid changing hashCode when a new JobApplication instance is assigned an ID, for example when already inside a HashSet
+        return JobApplication.class.hashCode();
+    }
+
     public String formattedStatus()
     {
         if(this.status == JobApplicationStatus.JOB_OFFERED && this.closedBy == JobApplicationClosedBy.CANDIDATE) {
@@ -115,6 +142,11 @@ public class JobApplication {
         }
 
         return this.status.getLabel();
+    }
+
+    public String tagsString() {
+        String[] tagNames = appliedTags.stream().map(Tag::getName).toArray(String[]::new);
+        return String.join(", ", tagNames);
     }
 
     public boolean hasListingUrl()

@@ -1,5 +1,7 @@
 package com.andycknight.joblog.jobapplication;
 
+import com.andycknight.joblog.tag.Tag;
+import com.andycknight.joblog.tag.TagRepository;
 import com.andycknight.joblog.user.User;
 import com.andycknight.joblog.user.UserRepository;
 import jakarta.validation.Valid;
@@ -13,15 +15,18 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.HashSet;
 import java.util.List;
 
 @Controller
 public class JobApplicationController {
     private final JobApplicationRepository jobApplicationRepository;
+    private final TagRepository tagRepository;
     private final UserRepository userRepository;
 
-    public JobApplicationController(JobApplicationRepository jobApplicationRepository, UserRepository userRepository) {
+    public JobApplicationController(JobApplicationRepository jobApplicationRepository, TagRepository tagRepository, UserRepository userRepository) {
         this.jobApplicationRepository = jobApplicationRepository;
+        this.tagRepository = tagRepository;
         this.userRepository = userRepository;
     }
 
@@ -49,8 +54,8 @@ public class JobApplicationController {
     }
 
     private List<JobApplication> getJobApplicationsListForUser(User user, String status, boolean active, boolean closed) {
-        if(active) {
-            return jobApplicationRepository.findByUserIdAndClosedByNullAndStatusInOrderByCreatedAtDesc(
+        if (active) {
+            return jobApplicationRepository.findWithAppliedTagsByUserIdAndClosedByNullAndStatusInOrderByCreatedAtDesc(
                     user.getId(),
                     new JobApplicationStatus[]{
                             JobApplicationStatus.SCREENED,
@@ -60,25 +65,23 @@ public class JobApplicationController {
                             JobApplicationStatus.OFFER_ACCEPTED,
                     }
             );
-        }
-        else if("applied".equals(status)) {
-            return jobApplicationRepository.findByUserIdAndClosedByNullAndStatusInOrderByCreatedAtDesc(
+        } else if ("applied".equals(status)) {
+            return jobApplicationRepository.findWithAppliedTagsByUserIdAndClosedByNullAndStatusInOrderByCreatedAtDesc(
                     user.getId(),
                     new JobApplicationStatus[]{JobApplicationStatus.APPLIED}
             );
-        }
-        else if("saved".equals(status)) {
-            return jobApplicationRepository.findByUserIdAndStatusInOrderByCreatedAtDesc(
+        } else if ("saved".equals(status)) {
+            return jobApplicationRepository.findWithAppliedTagsByUserIdAndStatusInOrderByCreatedAtDesc(
                     user.getId(),
                     new JobApplicationStatus[]{JobApplicationStatus.SAVED, JobApplicationStatus.SAVED_UNAVAILABLE}
             );
         } else if (closed) {
-            return jobApplicationRepository.findByUserIdAndClosedByInOrderByCreatedAtDesc(
+            return jobApplicationRepository.findWithAppliedTagsByUserIdAndClosedByInOrderByCreatedAtDesc(
                     user.getId(),
                     new JobApplicationClosedBy[]{JobApplicationClosedBy.COMPANY, JobApplicationClosedBy.CANDIDATE}
             );
         }
-        return jobApplicationRepository.findByUserIdOrderByCreatedAtDesc(user.getId());
+        return jobApplicationRepository.findWithAppliedTagsByUserIdOrderByCreatedAtDesc(user.getId());
     }
 
     @GetMapping("/applications/create")
@@ -114,10 +117,14 @@ public class JobApplicationController {
     }
 
     @GetMapping("/applications/{jobApplicationId}/edit")
-    public String editForm(@AuthenticationPrincipal UserDetails userDetails, @PathVariable Long jobApplicationId, Model model) {
-        JobApplication jobApplication = getJobApplicationByIdOwnedByUsername(jobApplicationId, userDetails.getUsername());
+    public String edit(@AuthenticationPrincipal UserDetails userDetails, @PathVariable Long jobApplicationId, Model model) {
+        User user = userRepository.findByUsername(userDetails.getUsername())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        JobApplication jobApplication = jobApplicationRepository.findWithAppliedTagsByIdAndUserId(jobApplicationId, user.getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
         UpdateJobApplicationForm updateJobApplicationForm = UpdateJobApplicationForm.from(jobApplication);
+        updateJobApplicationForm.setTagIds(jobApplication.getAppliedTags().stream().map(Tag::getId).toList());
 
         model.addAttribute("jobApplication", jobApplication);
         model.addAttribute("updateJobApplicationForm", updateJobApplicationForm);
@@ -125,15 +132,8 @@ public class JobApplicationController {
         model.addAttribute("employmentTypes", JobApplicationEmploymentType.values());
         model.addAttribute("statuses", JobApplicationStatus.values());
         model.addAttribute("closedByValues", JobApplicationClosedBy.values());
+        model.addAttribute("tags", tagRepository.findByUserIdOrderByNameAsc(user.getId()));
         return "applications/edit";
-    }
-
-    private JobApplication getJobApplicationByIdOwnedByUsername(Long jobApplicationId, String username) {
-        User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-
-        return jobApplicationRepository.findByIdAndUserId(jobApplicationId, user.getId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 
     @PatchMapping("/applications/{jobApplicationId}")
@@ -144,7 +144,10 @@ public class JobApplicationController {
             BindingResult bindingResult,
             Model model
     ) {
-        JobApplication jobApplication = getJobApplicationByIdOwnedByUsername(jobApplicationId, userDetails.getUsername());
+        User user = userRepository.findByUsername(userDetails.getUsername())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        JobApplication jobApplication = jobApplicationRepository.findWithAppliedTagsByIdAndUserId(jobApplicationId, user.getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
         if (bindingResult.hasErrors()) {
             model.addAttribute("jobApplication", jobApplication);
@@ -156,7 +159,16 @@ public class JobApplicationController {
             return "applications/edit";
         }
 
-        updateJobApplicationForm.applyTo(jobApplication);
+        // Tags
+        updateJobApplicationForm.applyTo(
+                jobApplication,
+                new HashSet<>(
+                    tagRepository.findByIdInAndUserId(
+                            updateJobApplicationForm.getTagIds(),
+                            user.getId()
+                    )
+                )
+        );
         jobApplicationRepository.save(jobApplication);
 
         return "redirect:/applications";

@@ -34,16 +34,16 @@ public class TagController {
     }
 
     private List<Tag> getTagsListForUser(User user) {
-        return tagRepository.findByUserIdOrderByCreatedAtDesc(user.getId());
+        return tagRepository.findByUserIdOrderByNameAsc(user.getId());
     }
 
     @GetMapping("/tags/create")
-    public String createForm(@AuthenticationPrincipal UserDetails user, TagForm tagForm) {
+    public String create(@AuthenticationPrincipal UserDetails user, TagForm tagForm) {
         return "tags/create";
     }
 
     @PostMapping("/tags")
-    public String create(
+    public String store(
             @AuthenticationPrincipal UserDetails principal,
             @Valid TagForm tagForm,
             BindingResult bindingResult
