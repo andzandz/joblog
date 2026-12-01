@@ -1,5 +1,7 @@
 package com.andycknight.joblog.jobapplication;
 
+import com.andycknight.joblog.tag.Tag;
+import com.andycknight.joblog.tag.TagRepository;
 import com.andycknight.joblog.user.User;
 import com.andycknight.joblog.user.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -21,6 +23,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.HashSet;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.*;
@@ -48,7 +51,14 @@ class EditJobApplicationTest {
     @Autowired
     private JobApplicationRepository jobApplicationRepository;
 
+    @Autowired
+    private TagRepository tagRepository;
+
     private JobApplication jobApplication;
+    private Tag tag1;
+    private Tag tag2;
+    private Tag tag3;
+    private Tag anotherUsersTag;
 
     @Autowired
     PasswordEncoder passwordEncoder;
@@ -70,6 +80,19 @@ class EditJobApplicationTest {
                 "Example Engineer",
                 null, null, null, null
         ));
+
+        tag1 = tagRepository.save(
+                new Tag(user.getId(), "Tag 1", null)
+        );
+        tag2 = tagRepository.save(
+                new Tag(user.getId(), "Tag 2", null)
+        );
+        tag3 = tagRepository.save(
+                new Tag(user.getId(), "Tag 3", null)
+        );
+        anotherUsersTag = tagRepository.save(
+                new Tag(user2.getId(), "Another User's Tag", null)
+        );
     }
 
 
@@ -355,5 +378,157 @@ class EditJobApplicationTest {
         assertThat(reloadedJobApplication.getAppliedAt()).isNull();
         assertThat(reloadedJobApplication.getNextInterviewAt()).isEqualTo(Instant.parse("2026-07-06T11:00:00Z"));
         assertThat(reloadedJobApplication.getNotes()).isEqualTo("example notes updated");
+    }
+
+    @Test
+    void updateJobApplicationAddsNewTagsCorrectly() throws Exception {
+        mockMvc.perform(
+                        patch("/applications/" + jobApplication.getId())
+                                .with(user("existinguser"))
+                                .with(csrf())
+                                .param("companyName", "Example Ltd updated")
+                                .param("recruiterName", "Example Recruitment updated")
+                                .param("role", "Example Engineer updated")
+                                .param("status", "INTERVIEWED")
+                                .param("_tagIds", "on")
+                                .param(
+                                        "tagIds",
+                                        Long.toString(tag1.getId()),
+                                        Long.toString(tag3.getId())
+                                )
+                )
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/applications"));
+
+        JobApplication reloadedJobApplication = jobApplicationRepository.findWithAppliedTagsById(jobApplication.getId())
+                .orElseThrow(() -> new AssertionError("Job application " + jobApplication.getId() + " no longer exists"));
+
+        assertThat(reloadedJobApplication.getAppliedTags()).contains(tag1);
+        assertThat(reloadedJobApplication.getAppliedTags()).doesNotContain(tag2);
+        assertThat(reloadedJobApplication.getAppliedTags()).contains(tag3);
+        assertThat(reloadedJobApplication.getAppliedTags()).doesNotContain(anotherUsersTag);
+    }
+
+    @Test
+    void updateJobApplicationRemovesTagsCorrectly() throws Exception {
+        jobApplication.getAppliedTags().add(tag1);
+        jobApplication.getAppliedTags().add(tag2);
+        jobApplicationRepository.save(jobApplication);
+
+        mockMvc.perform(
+                        patch("/applications/" + jobApplication.getId())
+                                .with(user("existinguser"))
+                                .with(csrf())
+                                .param("companyName", "Example Ltd updated")
+                                .param("recruiterName", "Example Recruitment updated")
+                                .param("role", "Example Engineer updated")
+                                .param("status", "INTERVIEWED")
+                                .param("_tagIds", "on")
+                                .param(
+                                        "tagIds",
+                                        Long.toString(tag1.getId())
+                                )
+                )
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/applications"));
+
+        JobApplication reloadedJobApplication = jobApplicationRepository.findWithAppliedTagsById(jobApplication.getId())
+                .orElseThrow(() -> new AssertionError("Job application " + jobApplication.getId() + " no longer exists"));
+
+        assertThat(reloadedJobApplication.getAppliedTags()).contains(tag1);
+        assertThat(reloadedJobApplication.getAppliedTags()).doesNotContain(tag2);
+        assertThat(reloadedJobApplication.getAppliedTags()).doesNotContain(tag3);
+        assertThat(reloadedJobApplication.getAppliedTags()).doesNotContain(anotherUsersTag);
+    }
+
+    @Test
+    void updateJobApplicationRemovesAllTagsCorrectly() throws Exception {
+        jobApplication.getAppliedTags().add(tag1);
+        jobApplication.getAppliedTags().add(tag2);
+        jobApplicationRepository.save(jobApplication);
+
+        mockMvc.perform(
+                        patch("/applications/" + jobApplication.getId())
+                                .with(user("existinguser"))
+                                .with(csrf())
+                                .param("companyName", "Example Ltd updated")
+                                .param("recruiterName", "Example Recruitment updated")
+                                .param("role", "Example Engineer updated")
+                                .param("status", "INTERVIEWED")
+                                .param("_tagIds", "on")
+                )
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/applications"));
+
+        JobApplication reloadedJobApplication = jobApplicationRepository.findWithAppliedTagsById(jobApplication.getId())
+                .orElseThrow(() -> new AssertionError("Job application " + jobApplication.getId() + " no longer exists"));
+
+        assertThat(reloadedJobApplication.getAppliedTags()).isEmpty();
+    }
+
+    @Test
+    void updateJobApplicationAddsAndRemovesTagsCorrectly() throws Exception {
+        jobApplication.getAppliedTags().add(tag1);
+        jobApplication.getAppliedTags().add(tag2);
+        jobApplicationRepository.save(jobApplication);
+
+        mockMvc.perform(
+                        patch("/applications/" + jobApplication.getId())
+                                .with(user("existinguser"))
+                                .with(csrf())
+                                .param("companyName", "Example Ltd updated")
+                                .param("recruiterName", "Example Recruitment updated")
+                                .param("role", "Example Engineer updated")
+                                .param("status", "INTERVIEWED")
+                                .param("_tagIds", "on")
+                                .param(
+                                        "tagIds",
+                                        Long.toString(tag1.getId()),
+                                        Long.toString(tag3.getId())
+                                )
+                )
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/applications"));
+
+        JobApplication reloadedJobApplication = jobApplicationRepository.findWithAppliedTagsById(jobApplication.getId())
+                .orElseThrow(() -> new AssertionError("Job application " + jobApplication.getId() + " no longer exists"));
+
+        assertThat(reloadedJobApplication.getAppliedTags()).contains(tag1);
+        assertThat(reloadedJobApplication.getAppliedTags()).doesNotContain(tag2);
+        assertThat(reloadedJobApplication.getAppliedTags()).contains(tag3);
+        assertThat(reloadedJobApplication.getAppliedTags()).doesNotContain(anotherUsersTag);
+    }
+
+    @Test
+    void updateJobApplicationIgnoresAnotherUsersTags() throws Exception {
+        jobApplication.getAppliedTags().add(tag1);
+        jobApplication.getAppliedTags().add(tag2);
+        jobApplicationRepository.save(jobApplication);
+
+        mockMvc.perform(
+                        patch("/applications/" + jobApplication.getId())
+                                .with(user("existinguser"))
+                                .with(csrf())
+                                .param("companyName", "Example Ltd updated")
+                                .param("recruiterName", "Example Recruitment updated")
+                                .param("role", "Example Engineer updated")
+                                .param("status", "INTERVIEWED")
+                                .param("_tagIds", "on")
+                                .param(
+                                        "tagIds",
+                                        Long.toString(tag1.getId()),
+                                        Long.toString(anotherUsersTag.getId())
+                                )
+                )
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/applications"));
+
+        JobApplication reloadedJobApplication = jobApplicationRepository.findWithAppliedTagsById(jobApplication.getId())
+                .orElseThrow(() -> new AssertionError("Job application " + jobApplication.getId() + " no longer exists"));
+
+        assertThat(reloadedJobApplication.getAppliedTags()).contains(tag1);
+        assertThat(reloadedJobApplication.getAppliedTags()).doesNotContain(tag2);
+        assertThat(reloadedJobApplication.getAppliedTags()).doesNotContain(tag3);
+        assertThat(reloadedJobApplication.getAppliedTags()).doesNotContain(anotherUsersTag);
     }
 }

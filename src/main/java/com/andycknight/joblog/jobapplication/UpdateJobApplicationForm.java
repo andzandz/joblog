@@ -1,5 +1,6 @@
 package com.andycknight.joblog.jobapplication;
 
+import com.andycknight.joblog.tag.Tag;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -12,6 +13,10 @@ import org.springframework.format.annotation.DateTimeFormat;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 @ToString
 public class UpdateJobApplicationForm {
@@ -81,6 +86,10 @@ public class UpdateJobApplicationForm {
     @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm")
     private LocalDateTime nextInterviewAt;
 
+    @Setter
+    @Getter
+    private List<Long> tagIds = new ArrayList<>();
+
     public UpdateJobApplicationForm() {
 
     }
@@ -106,7 +115,7 @@ public class UpdateJobApplicationForm {
         return form;
     }
 
-    public void applyTo(JobApplication jobApplication) {
+    public void applyTo(JobApplication jobApplication, Set<Tag> selectedTags) {
         if (jobApplication.getStatus() == JobApplicationStatus.SAVED
                 && jobApplication.getAppliedAt() == null
                 && this.getStatus() == JobApplicationStatus.APPLIED) {
@@ -140,5 +149,11 @@ public class UpdateJobApplicationForm {
                 nextInterviewAt == null ? null : nextInterviewAt.atZone(ZONE).toInstant()
         );
         jobApplication.setNotes(this.getNotes());
+
+        // Tags
+
+        Set<Tag> tags = jobApplication.getAppliedTags();
+        tags.retainAll(selectedTags);   // untag anything no longer ticked
+        tags.addAll(selectedTags);      // tag anything newly ticked
     }
 }
