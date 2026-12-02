@@ -137,12 +137,8 @@
                        class="text-blue-500 underline">Link</a>
                 </td>
                 <td th:text="${jobApplication.formattedStatus}" class="px-2 pb-2">Applied</td>
-<<<<<<< Updated upstream
-                <td th:text="${#temporals.format(jobApplication.createdAt, 'dd/MM/yy')}" class="px-2 pb-2">01 Jan 2026</td>
-=======
                 <td th:text="${#temporals.format(jobApplication.createdAt, 'dd/MM/yy')}" class="px-2 pb-2">01 Jan 2026
                 </td>
->>>>>>> Stashed changes
                 <td th:text="${jobApplication.tagsString}" class="px-2 pb-2">Tag, Tag</td>
                 <td class="px-2 pb-2 flex">
                     <a th:href="@{/applications/{id}/edit(id=${jobApplication.id})}"

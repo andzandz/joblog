@@ -58,37 +58,6 @@ public class JobApplicationController {
         return "applications/index";
     }
 
-<<<<<<< Updated upstream
-    private List<JobApplication> getJobApplicationsListForUser(User user, String status, boolean active, boolean closed) {
-        if (active) {
-            return jobApplicationRepository.findWithAppliedTagsByUserIdAndClosedByNullAndStatusInOrderByCreatedAtDesc(
-                    user.getId(),
-                    new JobApplicationStatus[]{
-                            JobApplicationStatus.SCREENED,
-                            JobApplicationStatus.INTERVIEW_BOOKED,
-                            JobApplicationStatus.INTERVIEWED,
-                            JobApplicationStatus.JOB_OFFERED,
-                            JobApplicationStatus.OFFER_ACCEPTED,
-                    }
-            );
-        } else if ("applied".equals(status)) {
-            return jobApplicationRepository.findWithAppliedTagsByUserIdAndClosedByNullAndStatusInOrderByCreatedAtDesc(
-                    user.getId(),
-                    new JobApplicationStatus[]{JobApplicationStatus.APPLIED}
-            );
-        } else if ("saved".equals(status)) {
-            return jobApplicationRepository.findWithAppliedTagsByUserIdAndStatusInOrderByCreatedAtDesc(
-                    user.getId(),
-                    new JobApplicationStatus[]{JobApplicationStatus.SAVED, JobApplicationStatus.SAVED_UNAVAILABLE}
-            );
-        } else if (closed) {
-            return jobApplicationRepository.findWithAppliedTagsByUserIdAndClosedByInOrderByCreatedAtDesc(
-                    user.getId(),
-                    new JobApplicationClosedBy[]{JobApplicationClosedBy.COMPANY, JobApplicationClosedBy.CANDIDATE}
-            );
-        }
-        return jobApplicationRepository.findWithAppliedTagsByUserIdOrderByCreatedAtDesc(user.getId());
-=======
     private List<JobApplication> getJobApplicationsListForUser(User user, String status, boolean active, boolean closed, Long tagId) {
 
         boolean closedByNull = false;
@@ -125,7 +94,6 @@ public class JobApplicationController {
                 JobApplicationSpecs.matching(user.getId(), filter),
                 Sort.by(Sort.Direction.DESC, "createdAt")
         );
->>>>>>> Stashed changes
     }
 
     @GetMapping("/applications/create")
