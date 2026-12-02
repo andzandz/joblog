@@ -5,6 +5,7 @@ import com.andycknight.joblog.tag.TagRepository;
 import com.andycknight.joblog.user.User;
 import com.andycknight.joblog.user.UserRepository;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -44,15 +45,20 @@ public class JobApplicationController {
             boolean active,
             @RequestParam(required = false)
             boolean closed,
+            @RequestParam(required = false)
+            Long tag,
             Model model) {
         User user = userRepository.findByUsername(principal.getUsername()).orElseThrow();
 
         model.addAttribute("filter", active ? "active" : closed ? "closed" : status);
-        model.addAttribute("jobApplications", this.getJobApplicationsListForUser(user, status, active, closed));
+        model.addAttribute("jobApplications", this.getJobApplicationsListForUser(user, status, active, closed, tag));
+        model.addAttribute("currentTagId", tag);
+        model.addAttribute("tags", this.tagRepository.findByUserIdOrderByNameAsc(user.getId()));
 
         return "applications/index";
     }
 
+<<<<<<< Updated upstream
     private List<JobApplication> getJobApplicationsListForUser(User user, String status, boolean active, boolean closed) {
         if (active) {
             return jobApplicationRepository.findWithAppliedTagsByUserIdAndClosedByNullAndStatusInOrderByCreatedAtDesc(
@@ -82,6 +88,44 @@ public class JobApplicationController {
             );
         }
         return jobApplicationRepository.findWithAppliedTagsByUserIdOrderByCreatedAtDesc(user.getId());
+=======
+    private List<JobApplication> getJobApplicationsListForUser(User user, String status, boolean active, boolean closed, Long tagId) {
+
+        boolean closedByNull = false;
+        boolean closedByNotNull = false;
+
+        JobApplicationStatus[] statuses =
+                active ? new JobApplicationStatus[] {
+                        JobApplicationStatus.SCREENED,
+                        JobApplicationStatus.INTERVIEW_BOOKED,
+                        JobApplicationStatus.INTERVIEWED,
+                        JobApplicationStatus.JOB_OFFERED,
+                        JobApplicationStatus.OFFER_ACCEPTED,
+                }
+                : "applied".equals(status) ? new JobApplicationStatus[] {
+                        JobApplicationStatus.APPLIED
+                }
+                : "saved".equals(status) ? new JobApplicationStatus[] {
+                        JobApplicationStatus.SAVED,
+                        JobApplicationStatus.SAVED_UNAVAILABLE
+                }
+                : new JobApplicationStatus[] {};
+
+        if (active) {
+            closedByNull = true;
+        } else if ("applied".equals(status)) {
+            closedByNull = true;
+        } else if (closed) {
+            closedByNotNull = true;
+        }
+
+        JobApplicationFilter filter = new JobApplicationFilter(closedByNull, closedByNotNull, statuses, tagId);
+
+        return jobApplicationRepository.findAll(
+                JobApplicationSpecs.matching(user.getId(), filter),
+                Sort.by(Sort.Direction.DESC, "createdAt")
+        );
+>>>>>>> Stashed changes
     }
 
     @GetMapping("/applications/create")

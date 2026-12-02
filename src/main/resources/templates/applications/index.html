@@ -8,33 +8,59 @@
         <h1 class="text-2xl font-bold text-center">JobLog: Applications</h1>
 
         <div class="flex flex-wrap space-x-2 justify-center mb-2">
-            <div>Filter: </div>
-            <a th:href="${filter == null} ? null : @{/applications}"
+            <div>Filter:</div>
+            <a th:with="activeUrl=${@urls.applicationsIndexUrl(null, currentTagId)}"
+               th:href="${filter == null} ? null : @{${activeUrl}}"
                th:classappend="${filter == null} ? 'font-bold' : 'text-blue-500 underline'"
                th:aria-current="${filter == null} ? 'page'">All</a>
             <div>|</div>
-            <a th:href="${filter == 'active'} ? null : @{/applications(active=true)}"
+            <a th:with="activeUrl=${@urls.applicationsIndexUrl('active', currentTagId)}"
+               th:href="${filter == 'active'} ? null : @{${activeUrl}}"
                th:classappend="${filter == 'active'} ? 'font-bold' : 'text-blue-500 underline'"
                th:aria-current="${filter == 'active'} ? 'page'">Active&nbsp;(screened)</a>
             <div>|</div>
-            <a th:href="${filter == 'applied'} ? null : @{/applications(status=applied)}"
+            <a th:with="activeUrl=${@urls.applicationsIndexUrl('applied', currentTagId)}"
+               th:href="${filter == 'applied'} ? null : @{${activeUrl}}"
                th:classappend="${filter == 'applied'} ? 'font-bold' : 'text-blue-500 underline'"
                th:aria-current="${filter == 'applied'} ? 'page'">Applied</a>
             <div>|</div>
-            <a th:href="${filter == 'saved'} ? null : @{/applications(status=saved)}"
+            <a th:with="activeUrl=${@urls.applicationsIndexUrl('saved', currentTagId)}"
+               th:href="${filter == 'saved'} ? null : @{${activeUrl}}"
                th:classappend="${filter == 'saved'} ? 'font-bold' : 'text-blue-500 underline'"
                th:aria-current="${filter == 'saved'} ? 'page'">Saved</a>
             <div>|</div>
-            <a th:href="${filter == 'closed'} ? null : @{/applications(closed=true)}"
+            <a th:with="activeUrl=${@urls.applicationsIndexUrl('closed', currentTagId)}"
+               th:href="${filter == 'closed'} ? null : @{${activeUrl}}"
                th:classappend="${filter == 'closed'} ? 'font-bold' : 'text-blue-500 underline'"
                th:aria-current="${filter == 'closed'} ? 'page'">Closed</a>
+        </div>
+
+        <div class="flex flex-wrap space-x-2 justify-center mb-2">
+            <div>Tags:</div>
+            <div>
+                <a th:with="activeUrl=${@urls.applicationsIndexUrl(filter, null)}"
+                   th:href="${currentTagId == null} ? null : @{${activeUrl}}"
+                   th:classappend="${currentTagId == null} ? 'font-bold' : 'text-blue-500 underline'"
+                   th:aria-current="${currentTagId == null} ? 'page'">
+                    None
+                </a>
+            </div>
+            <div th:each="tag : ${tags}">
+                |
+                <a th:with="activeUrl=${@urls.applicationsIndexUrl(filter, tag.id)}"
+                   th:href="${currentTagId == tag.id} ? null : @{${activeUrl}}"
+                   th:classappend="${currentTagId == tag.id} ? 'font-bold' : 'text-blue-500 underline'"
+                   th:aria-current="${currentTagId == tag.id} ? 'page'"
+                   th:text="${tag.name}"></a>
+            </div>
         </div>
 
         <div class="text-center">
             <a th:href="@{/tags}" class="text-blue-500 underline">Manage tags...</a>
         </div>
 
-        <div th:each="jobApplication : ${jobApplications}" class="bg-gray-800 rounded-lg p-1 lg:hidden text-sm max-w-96 mx-auto">
+        <div th:each="jobApplication : ${jobApplications}"
+             class="bg-gray-800 rounded-lg p-1 lg:hidden text-sm max-w-96 mx-auto">
             <div class="flex justify-center">
                 <div class="w-32 px-2">Company</div>
                 <div th:text="${jobApplication.companyName}" class="w-64 px-2">Example Ltd</div>
@@ -83,7 +109,8 @@
             </div>
         </div>
 
-        <table th:unless="${jobApplications.isEmpty()}" class="table-auto w-fit text-left mx-auto hidden lg:block text-sm">
+        <table th:unless="${jobApplications.isEmpty()}"
+               class="table-auto w-fit text-left mx-auto hidden lg:block text-sm">
             <thead>
             <tr class="">
                 <th class="px-2 pb-2">Company</th>
@@ -106,16 +133,22 @@
                 <td th:text="${jobApplication.location}" class="px-2 pb-2"></td>
                 <td th:text="${jobApplication.typeString}" class="px-2 pb-2"></td>
                 <td class="px-2 pb-2">
-                    <a th:if="${jobApplication.hasListingUrl}" th:href="${jobApplication.listingUrl}" class="text-blue-500 underline">Link</a>
+                    <a th:if="${jobApplication.hasListingUrl}" th:href="${jobApplication.listingUrl}"
+                       class="text-blue-500 underline">Link</a>
                 </td>
                 <td th:text="${jobApplication.formattedStatus}" class="px-2 pb-2">Applied</td>
+<<<<<<< Updated upstream
                 <td th:text="${#temporals.format(jobApplication.createdAt, 'dd/MM/yy')}" class="px-2 pb-2">01 Jan 2026</td>
+=======
+                <td th:text="${#temporals.format(jobApplication.createdAt, 'dd/MM/yy')}" class="px-2 pb-2">01 Jan 2026
+                </td>
+>>>>>>> Stashed changes
                 <td th:text="${jobApplication.tagsString}" class="px-2 pb-2">Tag, Tag</td>
                 <td class="px-2 pb-2 flex">
-                        <a th:href="@{/applications/{id}/edit(id=${jobApplication.id})}"
-                           class="bg-blue-500 hover:bg-blue-700 hover:cursor-pointer text-white font-bold py-1 px-2 border border-blue-700 rounded">
-                            Edit
-                        </a>
+                    <a th:href="@{/applications/{id}/edit(id=${jobApplication.id})}"
+                       class="bg-blue-500 hover:bg-blue-700 hover:cursor-pointer text-white font-bold py-1 px-2 border border-blue-700 rounded">
+                        Edit
+                    </a>
                 </td>
             </tr>
             </tbody>
