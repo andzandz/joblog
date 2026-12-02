@@ -1,5 +1,7 @@
 package com.andycknight.joblog.jobapplication;
 
+import com.andycknight.joblog.tag.Tag;
+import com.andycknight.joblog.tag.TagRepository;
 import com.andycknight.joblog.user.User;
 import com.andycknight.joblog.user.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -13,6 +15,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
+
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -35,6 +39,9 @@ class JobApplicationsIndexTest {
 
     @Autowired
     private JobApplicationRepository jobApplicationRepository;
+
+    @Autowired
+    private TagRepository tagRepository;
 
     private User user;
     private JobApplication jobApplication;
@@ -150,7 +157,11 @@ class JobApplicationsIndexTest {
         assertThat(body).doesNotContain("Example Ltd", "Example Recruitment", "Example Engineer");
     }
 
-    private void seedJobApplication(String companyName, JobApplicationStatus status, JobApplicationClosedBy closedBy) {
+    private JobApplication seedJobApplication(String companyName, JobApplicationStatus status, JobApplicationClosedBy closedBy) {
+        return seedJobApplication(companyName, status, closedBy, null);
+    }
+
+    private JobApplication seedJobApplication(String companyName, JobApplicationStatus status, JobApplicationClosedBy closedBy, Tag[] tags) {
         JobApplication jobApplication = new JobApplication(
                 this.user.getId(),
                 companyName,
@@ -160,7 +171,16 @@ class JobApplicationsIndexTest {
         );
         jobApplication.setStatus(status);
         jobApplication.setClosedBy(closedBy);
+
+        if(tags != null) {
+            for (Tag tag : tags) {
+                jobApplication.getAppliedTags().add(tag);
+            }
+        }
+
         jobApplicationRepository.save(jobApplication);
+
+        return jobApplication;
     }
 
     @Test
@@ -273,6 +293,43 @@ class JobApplicationsIndexTest {
                 "Example Interviewed Closed Ltd",
                 "Example Interviewed Withdrawn Ltd",
                 "Example Job offered Rejected Ltd"
+        );
+    }
+
+    @Test
+    void jobApplicationsIndexWithTagIdDisplaysListOfJobApplicationsWithThatTagIdOnly() throws Exception {
+        Tag tag1 = new Tag(this.user.getId(), "tag1", "Tag 1");
+        tagRepository.save(tag1);
+        Tag tag2 = new Tag(this.user.getId(), "tag2", "Tag 2");
+        tagRepository.save(tag2);
+
+        JobApplication jaSavedNone = this.seedJobApplication("Example Saved Ltd None", JobApplicationStatus.SAVED, null);
+        JobApplication jaSaved1 = this.seedJobApplication("Example Saved Ltd 1", JobApplicationStatus.SAVED, null, new Tag[] {tag1});
+        JobApplication jaSaved2 = this.seedJobApplication("Example Saved Ltd 2", JobApplicationStatus.SAVED, null, new Tag[] {tag2});
+        JobApplication jaSavedBoth = this.seedJobApplication("Example Saved Ltd Both", JobApplicationStatus.SAVED, null, new Tag[] {tag1, tag2});
+
+        JobApplication jaAppliedNone = this.seedJobApplication("Example Applied Ltd None", JobApplicationStatus.APPLIED, null);
+        JobApplication jaApplied1 = this.seedJobApplication("Example Applied Ltd 1", JobApplicationStatus.APPLIED, null, new Tag[] {tag1});
+        JobApplication jaApplied2 = this.seedJobApplication("Example Applied Ltd 2", JobApplicationStatus.APPLIED, null, new Tag[] {tag2});
+        JobApplication jaAppliedBoth = this.seedJobApplication("Example Applied Ltd Both", JobApplicationStatus.APPLIED, null, new Tag[] {tag1,tag2});
+
+        String body = mockMvc.perform(
+                        get("/applications")
+                                .param("tag", tag2.getId() + "")
+                                .with(user("existinguser"))
+                )
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Example Saved Ltd 2")))
+                .andExpect(content().string(containsString("Example Saved Ltd Both")))
+                .andExpect(content().string(containsString("Example Applied Ltd 2")))
+                .andExpect(content().string(containsString("Example Applied Ltd Both")))
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(body).doesNotContain(
+                "Example Saved Ltd None",
+                "Example Saved Ltd 1",
+                "Example Applied Ltd None",
+                "Example Applied Ltd 1"
         );
     }
 }
