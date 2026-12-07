@@ -49,7 +49,6 @@ class CreateJobApplicationTest {
         userRepository.save(new User("existinguser", passwordEncoder.encode("existingpassword"), true));
     }
 
-
     @Test
     void storeJobApplicationDisplaysValidationForMissingRole() throws Exception {
         mockMvc.perform(

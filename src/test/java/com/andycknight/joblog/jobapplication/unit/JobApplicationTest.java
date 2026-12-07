@@ -1,7 +1,7 @@
-package com.andycknight.joblog.jobapplication;
+package com.andycknight.joblog.jobapplication.unit;
 
 import com.andycknight.joblog.TestcontainersConfiguration;
-import org.junit.jupiter.api.Test;
+import com.andycknight.joblog.jobapplication.*;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;

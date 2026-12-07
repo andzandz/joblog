@@ -48,7 +48,6 @@ public class AuthController {
         );
         userRepository.save(user);
 
-        // RedirectAttributes attributes
         attributes.addFlashAttribute("registered", true);
 
         return "redirect:/login";

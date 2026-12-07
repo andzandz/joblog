@@ -6,6 +6,14 @@
 <th:block th:fragment="main">
     <main class="text-center space-y-4">
         <h1 class="text-2xl font-bold">JobLog: Create Application</h1>
+
+        <div th:if="${createFromUrlError}">
+            There was an error while creating from the URL: <span th:text="${createFromUrlError}"></span>. Please create it manually below:
+        </div>
+        <div th:if="${createFromUrlOtherError}">
+            There was an error while creating from the URL. Please create it manually below:
+        </div>
+
         <form class="space-y-2"
               th:action="@{/applications}" method="post" th:object="${createJobApplicationForm}">
             <div class="mx-auto w-fit text-right space-y-2">
