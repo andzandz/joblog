@@ -1,5 +1,9 @@
 <th:block th:fragment="head">
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <th:block th:if="${@environment.getProperty('app.tailwind-cdn') == 'true'}">
+        <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    </th:block>
+    <link th:unless="${@environment.getProperty('app.tailwind-cdn') == 'true'}" rel="stylesheet" th:href="@{/main.css}">
 </th:block>

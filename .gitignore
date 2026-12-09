@@ -3,7 +3,11 @@ target/
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
+node/node_modules
 .env
+
+### Compiled assets ###
+src/main/resources/static/main.css
 
 ### STS ###
 .apt_generated
