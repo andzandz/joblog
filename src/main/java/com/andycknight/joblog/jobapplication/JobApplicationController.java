@@ -145,14 +145,14 @@ public class JobApplicationController {
                 createJobApplicationForm.getEmploymentType(),
                 createJobApplicationForm.getListingUrl()
         );
-        Set<Tag> tags = jobApplication.getAppliedTags();
-        Set<Tag> selectedTags = new HashSet<>(
-                tagRepository.findByIdInAndUserId(
-                        createJobApplicationForm.getTagIds(),
-                        user.getId()
+        jobApplication.getAppliedTags().addAll(
+                new HashSet<>(
+                        tagRepository.findByIdInAndUserId(
+                                createJobApplicationForm.getTagIds(),
+                                user.getId()
+                        )
                 )
         );
-        tags.addAll(selectedTags);
         jobApplicationRepository.save(jobApplication);
 
         return "redirect:/applications";
