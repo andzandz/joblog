@@ -16,11 +16,11 @@
 
         <form class="space-y-2"
               th:action="@{/applications}" method="post" th:object="${createJobApplicationForm}">
-            <div class="mx-auto w-fit text-right space-y-2">
+            <div class="mx-auto w-64 sm:w-fit text-left sm:text-right space-y-2">
                 <div>
                     <div>
                         <label> Company:
-                            <input type="text" th:field="*{companyName}" class="bg-white text-black w-48 px-1"/>
+                            <input type="text" th:field="*{companyName}" class="bg-white text-black w-56 px-1"/>
                         </label>
                     </div>
                     <div th:if="${#fields.hasErrors('companyOrRecruiterPresent')}"
@@ -29,13 +29,13 @@
                 </div>
                 <div>
                     <label> Recruiter:
-                        <input type="text" th:field="*{recruiterName}" class="bg-white text-black w-48 px-1"/>
+                        <input type="text" th:field="*{recruiterName}" class="bg-white text-black w-56 px-1"/>
                     </label>
                 </div>
                 <div>
                     <div>
                         <label> Role:
-                            <input type="text" th:field="*{role}" class="bg-white text-black w-48 px-1"/>
+                            <input type="text" th:field="*{role}" class="bg-white text-black w-56 px-1"/>
                         </label>
                     </div>
                     <div th:if="${#fields.hasErrors('role')}" th:errors="*{role}" class="font-bold text-center">Role
@@ -44,13 +44,13 @@
                 </div>
                 <div>
                     <label> Location:
-                        <input type="text" th:field="*{location}" class="bg-white text-black w-48 px-1"/>
+                        <input type="text" th:field="*{location}" class="bg-white text-black w-56 px-1"/>
                     </label>
                 </div>
                 <div>
                     <div>
                         <label> Workplace:
-                            <select th:field="*{workplaceType}" class="bg-white text-black w-48 px-1">
+                            <select th:field="*{workplaceType}" class="bg-white text-black w-56 px-1">
                                 <option th:value="ON_SITE">On-site</option>
                                 <option th:value="HYBRID">Hybrid</option>
                                 <option th:value="REMOTE">Remote</option>
@@ -62,7 +62,7 @@
                 <div>
                     <div>
                         <label> Employment:
-                            <select th:field="*{employmentType}" class="bg-white text-black w-48 px-1">
+                            <select th:field="*{employmentType}" class="bg-white text-black w-56 px-1">
                                 <option th:value="PERMANENT">Permanent</option>
                                 <option th:value="FIXED_TERM">FTC</option>
                                 <option th:value="CONTRACT">Contract</option>
@@ -74,8 +74,20 @@
                 <div>
                     <div>
                         <label> Listing URL:
-                            <input type="text" th:field="*{listingUrl}" class="bg-white text-black w-48 px-1"/>
+                            <input type="text" th:field="*{listingUrl}" class="bg-white text-black w-56 px-1"/>
                         </label>
+                    </div>
+                </div>
+                <div class="flex justify-end">
+                    <div class="px-1">Tags:</div>
+                    <div class="flex w-56 inline-block text-left px-1 space-x-2">
+                        <div th:each="tag : ${tags}"
+                             class="w-fit inline-block">
+                            <label>
+                                <input type="checkbox" th:field="*{tagIds}" th:value="${tag.id}">
+                                <span th:text="${tag.name}">Tag name</span>
+                            </label>
+                        </div>
                     </div>
                 </div>
             </div>
