@@ -18,7 +18,7 @@ public class WebSecurityConfig {
         // @formatter:off
         http
                 .authorizeHttpRequests((requests) -> requests
-                        .requestMatchers("/", "/register").permitAll()
+                        .requestMatchers("/", "/register", "/main.css").permitAll()
                         .anyRequest().authenticated()
                 )
                 .formLogin((form) -> form
