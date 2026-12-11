@@ -6,6 +6,9 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class CreateJobApplicationForm {
     @Setter
     @Getter
@@ -45,6 +48,10 @@ public class CreateJobApplicationForm {
     @Setter
     @Getter
     private String listingUrl;
+
+    @Setter
+    @Getter
+    private List<Long> tagIds = new ArrayList<>();
 
     public String toString() {
         return "CreateJobApplicationForm(CompanyName: " + this.companyName

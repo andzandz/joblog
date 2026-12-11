@@ -18,9 +18,9 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.io.IOException;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Controller
 public class JobApplicationController {
@@ -49,7 +49,7 @@ public class JobApplicationController {
 
     @GetMapping("/applications")
     public String index(
-            @AuthenticationPrincipal UserDetails principal,
+            @AuthenticationPrincipal UserDetails userDetails,
             @RequestParam(required = false)
             String status,
             @RequestParam(required = false)
@@ -59,8 +59,9 @@ public class JobApplicationController {
             @RequestParam(required = false)
             Long tag,
             Model model,
-            CreateJobApplicationFromUrlForm createJobApplicationFromUrlForm) {
-        User user = userRepository.findByUsername(principal.getUsername()).orElseThrow();
+            CreateJobApplicationFromUrlForm createJobApplicationFromUrlForm
+    ) {
+        User user = userRepository.findByUsername(userDetails.getUsername()).orElseThrow();
 
         model.addAttribute("filter", active ? "active" : closed ? "closed" : status);
         model.addAttribute("jobApplications", this.getJobApplicationsListForUser(user, status, active, closed, tag));
@@ -109,21 +110,30 @@ public class JobApplicationController {
     }
 
     @GetMapping("/applications/create")
-    public String create(@AuthenticationPrincipal UserDetails user, CreateJobApplicationForm createJobApplicationForm) {
+    public String create(
+            @AuthenticationPrincipal UserDetails userDetails,
+            CreateJobApplicationForm createJobApplicationForm,
+            Model model
+    ) {
+        User user = userRepository.findByUsername(userDetails.getUsername()).orElseThrow();
+        model.addAttribute("tags", tagRepository.findByUserIdOrderByNameAsc(user.getId()));
         return "applications/create";
     }
 
     @PostMapping("/applications")
     public String store(
-            @AuthenticationPrincipal UserDetails principal,
+            @AuthenticationPrincipal UserDetails userDetails,
             @Valid CreateJobApplicationForm createJobApplicationForm,
-            BindingResult bindingResult
+            BindingResult bindingResult,
+            Model model
     ) {
         if (bindingResult.hasErrors()) {
+            User user = userRepository.findByUsername(userDetails.getUsername()).orElseThrow();
+            model.addAttribute("tags", tagRepository.findByUserIdOrderByNameAsc(user.getId()));
             return "applications/create";
         }
 
-        User user = userRepository.findByUsername(principal.getUsername()).orElseThrow();
+        User user = userRepository.findByUsername(userDetails.getUsername()).orElseThrow();
 
         JobApplication jobApplication = new JobApplication(
                 user.getId(),
@@ -135,6 +145,14 @@ public class JobApplicationController {
                 createJobApplicationForm.getEmploymentType(),
                 createJobApplicationForm.getListingUrl()
         );
+        jobApplication.getAppliedTags().addAll(
+                new HashSet<>(
+                        tagRepository.findByIdInAndUserId(
+                                createJobApplicationForm.getTagIds(),
+                                user.getId()
+                        )
+                )
+        );
         jobApplicationRepository.save(jobApplication);
 
         return "redirect:/applications";
@@ -142,13 +160,13 @@ public class JobApplicationController {
 
     @PostMapping("/applications/create-from-url")
     public String createFromUrl(
-            @AuthenticationPrincipal UserDetails principal,
+            @AuthenticationPrincipal UserDetails userDetails,
             @Valid CreateJobApplicationFromUrlForm createJobApplicationFromUrlForm,
             BindingResult bindingResult,
             RedirectAttributes attributes,
             Model model
     ) {
-        User user = userRepository.findByUsername(principal.getUsername()).orElseThrow();
+        User user = userRepository.findByUsername(userDetails.getUsername()).orElseThrow();
 
         if (bindingResult.hasErrors()) {
             model.addAttribute("filter", null);
@@ -236,7 +254,6 @@ public class JobApplicationController {
             return "applications/edit";
         }
 
-        // Tags
         updateJobApplicationForm.applyTo(
                 jobApplication,
                 new HashSet<>(

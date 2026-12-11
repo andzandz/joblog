@@ -1,5 +1,7 @@
 package com.andycknight.joblog.jobapplication;
 
+import com.andycknight.joblog.tag.Tag;
+import com.andycknight.joblog.tag.TagRepository;
 import com.andycknight.joblog.user.User;
 import com.andycknight.joblog.user.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -36,6 +38,14 @@ class CreateJobApplicationTest {
     private JobApplicationRepository jobApplicationRepository;
 
     @Autowired
+    private TagRepository tagRepository;
+
+    private Tag tag1;
+    private Tag tag2;
+    private Tag tag3;
+    private Tag anotherUsersTag;
+
+    @Autowired
     PasswordEncoder passwordEncoder;
 
     @Container
@@ -46,7 +56,22 @@ class CreateJobApplicationTest {
     void clearDatabaseAndCreateUser() {
         userRepository.deleteAllInBatch();
         jobApplicationRepository.deleteAllInBatch();
-        userRepository.save(new User("existinguser", passwordEncoder.encode("existingpassword"), true));
+        User user = userRepository.save(
+                new User("existinguser", passwordEncoder.encode("existingpassword"), true));
+        User user2 = userRepository.save(
+                new User("anotheruser", passwordEncoder.encode("anotherpassword"), true));
+        tag1 = tagRepository.save(
+                new Tag(user.getId(), "Tag 1", null)
+        );
+        tag2 = tagRepository.save(
+                new Tag(user.getId(), "Tag 2", null)
+        );
+        tag3 = tagRepository.save(
+                new Tag(user.getId(), "Tag 3", null)
+        );
+        anotherUsersTag = tagRepository.save(
+                new Tag(user2.getId(), "Another User's Tag", null)
+        );
     }
 
     @Test
@@ -213,6 +238,98 @@ class CreateJobApplicationTest {
         assertThat(jobApplication.getEmploymentType()).isEqualTo(JobApplicationEmploymentType.PERMANENT);
         assertThat(jobApplication.getWorkplaceType()).isEqualTo(JobApplicationWorkplaceType.HYBRID);
         assertThat(jobApplication.getListingUrl()).isEqualTo("example-test.andycknight.com/jobs/example-engineer");
+    }
+
+    @Test
+    void storeJobApplicationStoresNewJobApplicationWithAllFieldsAndTags() throws Exception {
+        mockMvc.perform(
+                        post("/applications")
+                                .with(user("existinguser"))
+                                .with(csrf())
+                                .param("companyName", "Example Ltd")
+                                .param("recruiterName", "Example Recruitment")
+                                .param("role", "Example Engineer")
+                                .param("location", "Exampleville")
+                                .param("workplaceType", "HYBRID")
+                                .param("employmentType", "PERMANENT")
+                                .param("listingUrl", "example-test.andycknight.com/jobs/example-engineer")
+                                .param("_tagIds", "on")
+                                .param(
+                                        "tagIds",
+                                        Long.toString(tag1.getId()),
+                                        Long.toString(tag3.getId())
+                                )
+                )
+                .andExpect(redirectedUrl("/applications"));
+
+        assertThat(jobApplicationRepository.findAll())
+                .extracting(JobApplication::getRole)
+                .contains("Example Engineer");
+
+        assertThat(jobApplicationRepository.count()).isEqualTo(1);
+
+        JobApplication jobApplication = jobApplicationRepository.findAll().stream()
+                .filter(ja -> ja.getRole().equals("Example Engineer"))
+                .findFirst()
+                .orElseThrow();
+
+        assertThat(jobApplication.getCompanyName()).isEqualTo("Example Ltd");
+        assertThat(jobApplication.getRecruiterName()).isEqualTo("Example Recruitment");
+        assertThat(jobApplication.getRole()).isEqualTo("Example Engineer");
+        assertThat(jobApplication.getLocation()).isEqualTo("Exampleville");
+        assertThat(jobApplication.getEmploymentType()).isEqualTo(JobApplicationEmploymentType.PERMANENT);
+        assertThat(jobApplication.getWorkplaceType()).isEqualTo(JobApplicationWorkplaceType.HYBRID);
+        assertThat(jobApplication.getListingUrl()).isEqualTo("example-test.andycknight.com/jobs/example-engineer");
+
+        JobApplication reloadedJobApplication = jobApplicationRepository.findWithAppliedTagsById(jobApplication.getId())
+                .orElseThrow(() -> new AssertionError("Job application " + jobApplication.getId() + " no longer exists"));
+
+        assertThat(reloadedJobApplication.getAppliedTags()).contains(tag1);
+        assertThat(reloadedJobApplication.getAppliedTags()).doesNotContain(tag2);
+        assertThat(reloadedJobApplication.getAppliedTags()).contains(tag3);
+        assertThat(reloadedJobApplication.getAppliedTags()).doesNotContain(anotherUsersTag);
+    }
+
+    @Test
+    void storeJobApplicationStoresNewJobApplicationWithAllFieldsAndTagsButExcludesAnotherUsersTags() throws Exception {
+        mockMvc.perform(
+                        post("/applications")
+                                .with(user("existinguser"))
+                                .with(csrf())
+                                .param("companyName", "Example Ltd")
+                                .param("recruiterName", "Example Recruitment")
+                                .param("role", "Example Engineer")
+                                .param("location", "Exampleville")
+                                .param("workplaceType", "HYBRID")
+                                .param("employmentType", "PERMANENT")
+                                .param("listingUrl", "example-test.andycknight.com/jobs/example-engineer")
+                                .param("_tagIds", "on")
+                                .param(
+                                        "tagIds",
+                                        Long.toString(tag1.getId()),
+                                        Long.toString(anotherUsersTag.getId())
+                                )
+                )
+                .andExpect(redirectedUrl("/applications"));
+
+        assertThat(jobApplicationRepository.findAll())
+                .extracting(JobApplication::getRole)
+                .contains("Example Engineer");
+
+        assertThat(jobApplicationRepository.count()).isEqualTo(1);
+
+        JobApplication jobApplication = jobApplicationRepository.findAll().stream()
+                .filter(ja -> ja.getRole().equals("Example Engineer"))
+                .findFirst()
+                .orElseThrow();
+
+        JobApplication reloadedJobApplication = jobApplicationRepository.findWithAppliedTagsById(jobApplication.getId())
+                .orElseThrow(() -> new AssertionError("Job application " + jobApplication.getId() + " no longer exists"));
+
+        assertThat(reloadedJobApplication.getAppliedTags()).contains(tag1);
+        assertThat(reloadedJobApplication.getAppliedTags()).doesNotContain(tag2);
+        assertThat(reloadedJobApplication.getAppliedTags()).doesNotContain(tag3);
+        assertThat(reloadedJobApplication.getAppliedTags()).doesNotContain(anotherUsersTag);
     }
 
 }
