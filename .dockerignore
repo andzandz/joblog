@@ -1,0 +1,18 @@
+target/
+.idea/
+*.iml
+.vscode/
+
+.git/
+.gitignore
+
+.env
+.env.*
+
+node/node_modules/
+
+# Docker and CI files aren't needed inside the image
+Dockerfile
+.dockerignore
+compose*.yaml
+.github/

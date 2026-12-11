@@ -1,0 +1,16 @@
+services:
+  joblog:
+    image: ghcr.io/andzandz/joblog:latest
+    network_mode: host
+    environment:
+      SERVER_ADDRESS: 127.0.0.1
+      SERVER_PORT: 8090
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
+      SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5430/joblog
+      SPRING_DATASOURCE_USERNAME: joblog
+      SPRING_DATASOURCE_PASSWORD: ${JOBLOG_DB_PASSWORD}
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: 5
+      SPRING_DOCKER_COMPOSE_ENABLED: "false"
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY}
+    mem_limit: 512m
+    restart: unless-stopped
