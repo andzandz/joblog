@@ -290,4 +290,46 @@ class CreateJobApplicationTest {
         assertThat(reloadedJobApplication.getAppliedTags()).doesNotContain(anotherUsersTag);
     }
 
+    @Test
+    void storeJobApplicationStoresNewJobApplicationWithAllFieldsAndTagsButExcludesAnotherUsersTags() throws Exception {
+        mockMvc.perform(
+                        post("/applications")
+                                .with(user("existinguser"))
+                                .with(csrf())
+                                .param("companyName", "Example Ltd")
+                                .param("recruiterName", "Example Recruitment")
+                                .param("role", "Example Engineer")
+                                .param("location", "Exampleville")
+                                .param("workplaceType", "HYBRID")
+                                .param("employmentType", "PERMANENT")
+                                .param("listingUrl", "example-test.andycknight.com/jobs/example-engineer")
+                                .param("_tagIds", "on")
+                                .param(
+                                        "tagIds",
+                                        Long.toString(tag1.getId()),
+                                        Long.toString(anotherUsersTag.getId())
+                                )
+                )
+                .andExpect(redirectedUrl("/applications"));
+
+        assertThat(jobApplicationRepository.findAll())
+                .extracting(JobApplication::getRole)
+                .contains("Example Engineer");
+
+        assertThat(jobApplicationRepository.count()).isEqualTo(1);
+
+        JobApplication jobApplication = jobApplicationRepository.findAll().stream()
+                .filter(ja -> ja.getRole().equals("Example Engineer"))
+                .findFirst()
+                .orElseThrow();
+
+        JobApplication reloadedJobApplication = jobApplicationRepository.findWithAppliedTagsById(jobApplication.getId())
+                .orElseThrow(() -> new AssertionError("Job application " + jobApplication.getId() + " no longer exists"));
+
+        assertThat(reloadedJobApplication.getAppliedTags()).contains(tag1);
+        assertThat(reloadedJobApplication.getAppliedTags()).doesNotContain(tag2);
+        assertThat(reloadedJobApplication.getAppliedTags()).doesNotContain(tag3);
+        assertThat(reloadedJobApplication.getAppliedTags()).doesNotContain(anotherUsersTag);
+    }
+
 }
