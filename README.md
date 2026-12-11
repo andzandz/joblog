@@ -1,3 +1,3 @@
 # JobLog
 
-A Job Tracker
+For a summary, read the wiki: https://github.com/andzandz/joblog/wiki
